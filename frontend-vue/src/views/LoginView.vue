@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LogoBrand from '@/components/LogoBrand.vue'
@@ -25,18 +25,18 @@ const resetToken = ref('')
 
 const remember = ref(false)
 
-// Aceptación de Términos y condiciones y Aviso de privacidad (obligatoria para entrar).
-const TERMS_KEY = 'alertsync_terms_accepted'
-function readTermsAccepted() {
-  try { return localStorage.getItem(TERMS_KEY) === '1' } catch { return false }
+// Términos y condiciones y Aviso de privacidad: se piden una sola vez por usuario, en el paso de
+// la contraseña. El servidor recuerda si ya los aceptó (check-email devuelve terms_accepted).
+const termsAlreadyAccepted = ref(false)
+const acceptedTerms = ref(false)
+const needsTerms = computed(() => !termsAlreadyAccepted.value)
+function termsMissing() {
+  if (needsTerms.value && !acceptedTerms.value) {
+    error.value = 'Debes aceptar los Términos y condiciones y el Aviso de privacidad para continuar.'
+    return true
+  }
+  return false
 }
-const acceptedTerms = ref(readTermsAccepted())
-watch(acceptedTerms, (accepted) => {
-  try {
-    if (accepted) localStorage.setItem(TERMS_KEY, '1')
-    else localStorage.removeItem(TERMS_KEY)
-  } catch { /* el navegador no permite guardar: se pide de nuevo la próxima vez */ }
-})
 const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
@@ -100,6 +100,8 @@ function backToPassword() {
 }
 
 function proceedFromAccountStatus(data, identifier) {
+  termsAlreadyAccepted.value = data.terms_accepted === true
+  acceptedTerms.value = false
   if (data.status === 'active') {
     const saved = auth.loadRememberedCredentials()
     if (saved?.email === identifier) {
@@ -119,10 +121,6 @@ function proceedFromAccountStatus(data, identifier) {
 async function submitEmail() {
   error.value = ''
   info.value = ''
-  if (!acceptedTerms.value) {
-    error.value = 'Debes aceptar los Términos y condiciones y el Aviso de privacidad para continuar.'
-    return
-  }
   loading.value = true
   try {
     const data = await auth.checkEmail(email.value.trim())
@@ -158,9 +156,10 @@ async function submitAdminUsername() {
 
 async function submitPassword() {
   error.value = ''
+  if (termsMissing()) return
   loading.value = true
   try {
-    await auth.login(email.value.trim(), password.value, remember.value)
+    await auth.login(email.value.trim(), password.value, remember.value, needsTerms.value && acceptedTerms.value)
     router.push(route.query.redirect || '/dashboard')
   } catch (e) {
     error.value = e.response?.data?.message
@@ -225,9 +224,10 @@ async function submitForgotCode() {
 
 async function submitForgotNewPassword() {
   error.value = ''
+  if (termsMissing()) return
   loading.value = true
   try {
-    await auth.resetPassword(email.value.trim(), resetToken.value, newPassword.value, newPasswordConfirmation.value, remember.value)
+    await auth.resetPassword(email.value.trim(), resetToken.value, newPassword.value, newPasswordConfirmation.value, remember.value, needsTerms.value && acceptedTerms.value)
     router.push('/dashboard')
   } catch (e) {
     error.value = e.response?.data?.message
@@ -272,9 +272,10 @@ async function submitCode() {
 
 async function submitNewPassword() {
   error.value = ''
+  if (termsMissing()) return
   loading.value = true
   try {
-    await auth.activate(email.value.trim(), activationToken.value, newPassword.value, newPasswordConfirmation.value, remember.value)
+    await auth.activate(email.value.trim(), activationToken.value, newPassword.value, newPasswordConfirmation.value, remember.value, needsTerms.value && acceptedTerms.value)
     router.push('/dashboard')
   } catch (e) {
     error.value = e.response?.data?.message
@@ -335,24 +336,9 @@ async function submitNewPassword() {
             </div>
           </div>
 
-          <div class="terms-box" :class="{ accepted: acceptedTerms }">
-            <label class="terms-check">
-              <input v-model="acceptedTerms" type="checkbox" required />
-              <span>
-                Acepto los
-                <RouterLink to="/terms" target="_blank" rel="noopener">Términos y condiciones</RouterLink>
-                y el
-                <RouterLink to="/privacy" target="_blank" rel="noopener">Aviso de privacidad</RouterLink>
-                de ALERTSYNC.
-              </span>
-            </label>
-          </div>
-
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading || !acceptedTerms"
-                  :title="acceptedTerms ? '' : 'Acepta los Términos y condiciones y el Aviso de privacidad para continuar'">
+          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
             {{ loading ? 'Verificando...' : 'Continuar' }}
           </button>
-          <p v-if="!acceptedTerms" class="terms-hint">Para continuar, acepta los Términos y condiciones y el Aviso de privacidad.</p>
         </form>
 
         <!-- Paso 1b: el correo es de un administrador -> pide su usuario -->
@@ -400,7 +386,19 @@ async function submitNewPassword() {
             <button type="button" class="link-btn" @click="startForgotPassword">¿Olvidaste tu contraseña?</button>
           </div>
 
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+          <div v-if="needsTerms" class="terms-box" :class="{ accepted: acceptedTerms }">
+            <label class="terms-check">
+              <input v-model="acceptedTerms" type="checkbox" required />
+              <span>
+                Acepto los
+                <RouterLink to="/terms" target="_blank" rel="noopener">Términos y condiciones</RouterLink>
+                y el
+                <RouterLink to="/privacy" target="_blank" rel="noopener">Aviso de privacidad</RouterLink>
+                de ALERTSYNC.
+              </span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" :disabled="loading || (needsTerms && !acceptedTerms)">
             {{ loading ? 'Iniciando...' : '🔐 Iniciar Sesión' }}
           </button>
         </form>
@@ -448,7 +446,19 @@ async function submitNewPassword() {
             <input v-model="remember" type="checkbox" /> Recordarme
           </label>
 
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+          <div v-if="needsTerms" class="terms-box" :class="{ accepted: acceptedTerms }">
+            <label class="terms-check">
+              <input v-model="acceptedTerms" type="checkbox" required />
+              <span>
+                Acepto los
+                <RouterLink to="/terms" target="_blank" rel="noopener">Términos y condiciones</RouterLink>
+                y el
+                <RouterLink to="/privacy" target="_blank" rel="noopener">Aviso de privacidad</RouterLink>
+                de ALERTSYNC.
+              </span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" :disabled="loading || (needsTerms && !acceptedTerms)">
             {{ loading ? 'Activando...' : '✅ Activar cuenta' }}
           </button>
         </form>
@@ -515,7 +525,19 @@ async function submitNewPassword() {
             <input v-model="remember" type="checkbox" /> Recordarme
           </label>
 
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+          <div v-if="needsTerms" class="terms-box" :class="{ accepted: acceptedTerms }">
+            <label class="terms-check">
+              <input v-model="acceptedTerms" type="checkbox" required />
+              <span>
+                Acepto los
+                <RouterLink to="/terms" target="_blank" rel="noopener">Términos y condiciones</RouterLink>
+                y el
+                <RouterLink to="/privacy" target="_blank" rel="noopener">Aviso de privacidad</RouterLink>
+                de ALERTSYNC.
+              </span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" :disabled="loading || (needsTerms && !acceptedTerms)">
             {{ loading ? 'Guardando...' : '✅ Restablecer contraseña' }}
           </button>
         </form>

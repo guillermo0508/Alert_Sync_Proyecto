@@ -50,8 +50,8 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = data.user
   }
 
-  async function login(email, password, remember = false) {
-    const { data } = await api.post('/auth/login', { email, password })
+  async function login(email, password, remember = false, acceptTerms = false) {
+    const { data } = await api.post('/auth/login', { email, password, ...(acceptTerms ? { accept_terms: true } : {}) })
     persistAuth(data, remember)
     persistRememberedCredentials(email, password, remember)
     return data
@@ -73,12 +73,13 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
-  async function activate(email, activationToken, password, passwordConfirmation, remember = false) {
+  async function activate(email, activationToken, password, passwordConfirmation, remember = false, acceptTerms = false) {
     const { data } = await api.post('/auth/activate', {
       email,
       activation_token: activationToken,
       password,
       password_confirmation: passwordConfirmation,
+      ...(acceptTerms ? { accept_terms: true } : {}),
     })
     persistAuth(data, remember)
     persistRememberedCredentials(email, password, remember)
@@ -131,12 +132,13 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
-  async function resetPassword(email, resetToken, password, passwordConfirmation, remember = false) {
+  async function resetPassword(email, resetToken, password, passwordConfirmation, remember = false, acceptTerms = false) {
     const { data } = await api.post('/auth/reset-password', {
       email,
       reset_token: resetToken,
       password,
       password_confirmation: passwordConfirmation,
+      ...(acceptTerms ? { accept_terms: true } : {}),
     })
     persistAuth(data, remember)
     persistRememberedCredentials(email, password, remember)

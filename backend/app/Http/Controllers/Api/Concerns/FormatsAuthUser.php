@@ -26,6 +26,7 @@ trait FormatsAuthUser
             'devices' => $user->devices ?? ['watch' => false, 'alexa' => false],
             'device_names' => $user->device_names ?? ['watch' => null, 'alexa' => null],
             'role' => $user->role ?? 'user',
+            'terms_accepted' => $user->terms_accepted_at !== null,
             'payment_method' => [
                 'has_card' => ! empty($user->payment_card_last_four),
                 'card_last_four' => $user->payment_card_last_four,

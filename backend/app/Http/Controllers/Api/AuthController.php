@@ -88,6 +88,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'accept_terms' => ['sometimes', 'boolean'],
         ]);
 
         $user = $this->resolveIdentifier($validated['email']);
@@ -103,6 +104,9 @@ class AuthController extends Controller
                 'email' => ['Tu cuenta aún no ha sido activada. Ingresa tu correo para recibir un código de verificación.'],
             ]);
         }
+
+        // La web pide aceptar Términos y Aviso de privacidad una sola vez: queda guardado en la cuenta.
+        $user->acceptTerms($request->boolean('accept_terms'));
 
         $token = $user->createToken('alertsync-web')->plainTextToken;
 
@@ -205,7 +209,7 @@ class AuthController extends Controller
     private function respondAccountStatus(User $user): JsonResponse
     {
         if ($user->isActive()) {
-            return response()->json(['status' => 'active']);
+            return response()->json(['status' => 'active', 'terms_accepted' => $user->terms_accepted_at !== null]);
         }
 
         $freshWindowEnd = now()->addSeconds((self::CODE_TTL_MINUTES * 60) - self::CODE_RESEND_COOLDOWN_SECONDS);
@@ -218,6 +222,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'pending',
+            'terms_accepted' => $user->terms_accepted_at !== null,
             'message' => 'Tu cuenta aún no está activada. Te enviamos un código de verificación a tu correo, vence en ' . self::CODE_TTL_MINUTES . ' minutos.',
         ]);
     }
@@ -270,6 +275,7 @@ class AuthController extends Controller
             'email' => ['required', 'string'],
             'activation_token' => ['required', 'string'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
+            'accept_terms' => ['sometimes', 'boolean'],
         ]);
 
         $user = $this->resolveIdentifier($validated['email']);
@@ -294,6 +300,9 @@ class AuthController extends Controller
 
         $user->password = $validated['password'];
         $user->status = 'active';
+        if ($request->boolean('accept_terms') && ! $user->terms_accepted_at) {
+            $user->terms_accepted_at = now();
+        }
         $user->activation_token = null;
         $user->activation_token_expires_at = null;
         $user->save();
@@ -403,6 +412,7 @@ class AuthController extends Controller
             'email' => ['required', 'string'],
             'reset_token' => ['required', 'string'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
+            'accept_terms' => ['sometimes', 'boolean'],
         ]);
 
         $user = $this->resolveIdentifier($validated['email']);
@@ -431,6 +441,7 @@ class AuthController extends Controller
         $user->save();
 
         $user->tokens()->delete();
+        $user->acceptTerms($request->boolean('accept_terms'));
         $token = $user->createToken('alertsync-web')->plainTextToken;
 
         return response()->json([
