@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['user_id', 'source', 'status', 'latitude', 'longitude', 'message', 'contacts_notified', 'metadata', 'user_deleted_at'])]
 class Alert extends Model
 {
+    /** El audio no viaja en las listas de alertas (se pide aparte). */
+    protected $hidden = ['audio'];
+
+    protected $appends = ['has_audio'];
+
+    public function getHasAudioAttribute(): bool
+    {
+        return ! empty($this->attributes['audio'] ?? null);
+    }
+
     protected function casts(): array
     {
         return [
@@ -16,6 +26,7 @@ class Alert extends Model
             'contacts_notified' => 'array',
             'metadata' => 'array',
             'user_deleted_at' => 'datetime',
+            'audio_uploaded_at' => 'datetime',
         ];
     }
 

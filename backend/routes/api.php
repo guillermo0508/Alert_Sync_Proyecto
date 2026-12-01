@@ -68,6 +68,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/alerts/restore', [AlertController::class, 'restore']);
     Route::delete('/alerts/{id}', [AlertController::class, 'destroy']);
     Route::post('/alerts/{id}/cancel', [AlertController::class, 'cancel']);
+    Route::post('/alerts/{id}/audio', [AlertController::class, 'uploadAudio'])->middleware('throttle:10,1');
+    Route::get('/alerts/{id}/audio', [AlertController::class, 'audio']);
 
     Route::post('/readings', [DeviceReadingController::class, 'store'])->middleware('throttle:120,1');
     Route::get('/readings/latest', [DeviceReadingController::class, 'latest']);

@@ -145,6 +145,66 @@ class AlertController extends Controller
     }
 
     /**
+     * Audio grabado por el celular al activar el SOS: se guarda en la alerta y se envía adjunto
+     * a los contactos que recibieron la alerta por correo.
+     */
+    public function uploadAudio(Request $request, string $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'audio' => ['required', 'string', 'max:3000000'], // ~2.2 MB de audio
+            'mime' => ['nullable', 'string', 'max:40'],
+            'duration' => ['nullable', 'integer', 'between:1,600'],
+        ]);
+
+        $user = $request->user();
+        $alert = Alert::where('user_id', $user->id)->whereKey($id)->first();
+        if (! $alert) {
+            return response()->json(['message' => 'Alerta no encontrada.'], 404);
+        }
+
+        $bytes = base64_decode(preg_replace('#^data:[^;]+;base64,#', '', $validated['audio']), true);
+        if ($bytes === false || strlen($bytes) < 100) {
+            return response()->json(['message' => 'El audio no es válido.'], 422);
+        }
+
+        $alert->audio = base64_encode($bytes);
+        $alert->audio_mime = $validated['mime'] ?? 'audio/mp4';
+        $alert->audio_duration = $validated['duration'] ?? null;
+        $alert->audio_uploaded_at = now();
+        $alert->save();
+
+        // Si la alerta ya se canceló, no se manda el audio.
+        if ($alert->status !== 'cancelled') {
+            $ownerName = $user->name ?: 'Un usuario de ALERT SYNC';
+            $notified = $alert->contacts_notified ?? [];
+            dispatch(function () use ($alert, $notified, $ownerName, $bytes) {
+                $this->sendAudioEmails($alert, $notified, $ownerName, $bytes);
+            })->afterResponse();
+        }
+
+        $emails = count(array_filter($alert->contacts_notified ?? [], fn ($c) => $this->wantsEmail($c)));
+
+        return response()->json([
+            'message' => $emails > 0 ? "Audio enviado a {$emails} contacto(s)." : 'Audio guardado en la alerta.',
+            'alert' => $alert->fresh(),
+        ]);
+    }
+
+    /** Descarga el audio de una alerta (para escucharlo en la web o la app). */
+    public function audio(Request $request, string $id): JsonResponse
+    {
+        $alert = Alert::where('user_id', $request->user()->id)->whereKey($id)->first();
+        if (! $alert || ! $alert->audio) {
+            return response()->json(['message' => 'Esta alerta no tiene audio.'], 404);
+        }
+
+        return response()->json([
+            'audio' => 'data:'.($alert->audio_mime ?: 'audio/mp4').';base64,'.$alert->audio,
+            'duration' => $alert->audio_duration,
+        ]);
+    }
+
+    /**
      * Cancela una alerta enviada y avisa por correo a los contactos que la recibieron.
      */
     public function cancel(Request $request, string $id): JsonResponse
@@ -219,6 +279,28 @@ class AlertController extends Controller
             }
             // SMS: pendiente de configurar un proveedor (p. ej. Twilio). Los contactos con canal 'sms'
             // quedan registrados en contacts_notified para cuando se integre.
+        }
+    }
+
+    private function sendAudioEmails(Alert $alert, array $notified, string $ownerName, string $bytes): void
+    {
+        $sentAt = $this->formatDate($alert->created_at);
+        foreach ($notified as $contact) {
+            if (! $this->wantsEmail($contact)) {
+                continue;
+            }
+            try {
+                Mail::to($contact['email'])->send(new \App\Mail\SosAudio(
+                    contactName: $contact['name'] ?? 'contacto',
+                    ownerName: $ownerName,
+                    sentAt: $sentAt,
+                    durationSeconds: (int) ($alert->audio_duration ?? 0),
+                    audioBytes: $bytes,
+                    mime: $alert->audio_mime ?: 'audio/mp4',
+                ));
+            } catch (\Throwable $e) {
+                Log::error("Error enviando audio SOS (alerta {$alert->id}) a {$contact['email']}: " . $e->getMessage());
+            }
         }
     }
 
