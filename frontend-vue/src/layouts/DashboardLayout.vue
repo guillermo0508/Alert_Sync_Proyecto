@@ -167,7 +167,7 @@ async function logout() {
       <MobileTopBar :open="menu.open.value" home="/dashboard" title="ALERTSYNC" @toggle="menu.toggle" />
       <Transition name="plan-toast">
         <div v-if="planNotice" class="plan-toast" :class="{ premium: isPremium }" role="status" @click="planNotice = ''">
-          {{ isPremium ? '👑' : '✅' }} {{ planNotice }}
+          {{ planNotice }}
         </div>
       </Transition>
       <RouterView />

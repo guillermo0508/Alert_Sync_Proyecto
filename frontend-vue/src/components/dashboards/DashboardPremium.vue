@@ -111,7 +111,6 @@ function formatDate(value) {
     <header class="premium-header">
       <div class="header-content">
         <div>
-          <div class="crown-badge">👑 PREMIUM</div>
           <h1 class="premium-title">Menú <span>Premium</span></h1>
           <p class="premium-subtitle">{{ greeting }}, {{ firstName }}. Tu red de seguridad inteligente está operando al 100%.</p>
         </div>
@@ -285,17 +284,6 @@ function formatDate(value) {
               radial-gradient(circle at bottom left, rgba(29,93,110,0.15) 0%, transparent 40%);
 }
 
-.crown-badge {
-  display: inline-block;
-  margin-bottom: 0.75rem;
-  padding: 0.3rem 0.9rem;
-  border-radius: 50px;
-  background: linear-gradient(135deg, var(--premium-gold), var(--premium-gold-deep));
-  color: #1A1300;
-  font-weight: 900;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-}
 
 .vitals-panel {
   margin-bottom: 2rem;
