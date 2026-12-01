@@ -27,6 +27,8 @@ trait FormatsAuthUser
             'device_names' => $user->device_names ?? ['watch' => null, 'alexa' => null],
             'role' => $user->role ?? 'user',
             'terms_accepted' => $user->terms_accepted_at !== null,
+            // La imagen se pide en GET /auth/photo; aquí solo cuándo cambió (para no hacer pesado /auth/me).
+            'photo_updated_at' => $user->profile_photo_updated_at?->toIso8601String(),
             'payment_method' => [
                 'has_card' => ! empty($user->payment_card_last_four),
                 'card_last_four' => $user->payment_card_last_four,

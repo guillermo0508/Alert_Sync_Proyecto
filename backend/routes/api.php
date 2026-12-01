@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\PaymentController as UserPaymentController;
 use App\Http\Controllers\Api\MedicalController;
+use App\Http\Controllers\Api\ProfilePhotoController;
 use App\Http\Controllers\Api\PaymentAccessController;
 use App\Http\Controllers\Api\PaymentCardController;
 use App\Http\Controllers\Api\AuthController;
@@ -45,6 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/auth/payment-method', [ProfileController::class, 'updatePaymentMethod']);
     Route::put('/auth/auto-renew', [ProfileController::class, 'updateAutoRenew']);
     Route::put('/auth/medical', [MedicalController::class, 'update']);
+    Route::get('/auth/photo', [ProfilePhotoController::class, 'show']);
+    Route::put('/auth/photo', [ProfilePhotoController::class, 'update']);
+    Route::delete('/auth/photo', [ProfilePhotoController::class, 'destroy']);
     Route::post('/auth/payment-access/send', [PaymentAccessController::class, 'send']);
     Route::post('/auth/payment-access/verify', [PaymentAccessController::class, 'verify']);
     Route::get('/auth/cards', [PaymentCardController::class, 'index']);

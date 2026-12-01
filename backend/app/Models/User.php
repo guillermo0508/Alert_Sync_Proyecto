@@ -16,11 +16,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
     'payment_card_last_four', 'payment_card_name', 'payment_card_expiry', 'auto_renew',
     'watch_access_code', 'watch_access_code_expires_at',
     'blood_type', 'allergies', 'payment_access_code', 'payment_access_code_expires_at',
-    'terms_accepted_at',
+    'terms_accepted_at', 'profile_photo', 'profile_photo_updated_at',
 ])]
 #[Hidden([
     'password', 'remember_token', 'activation_code', 'activation_token',
     'password_reset_code', 'password_reset_token', 'watch_access_code', 'payment_access_code',
+    'profile_photo',
 ])]
 class User extends Authenticatable
 {
@@ -40,6 +41,7 @@ class User extends Authenticatable
             'password_reset_token_expires_at' => 'datetime',
             'watch_access_code_expires_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
+            'profile_photo_updated_at' => 'datetime',
             'payment_access_code_expires_at' => 'datetime',
             'auto_renew' => 'boolean',
         ];

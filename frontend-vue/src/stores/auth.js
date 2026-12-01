@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import api, { manualLogout } from '@/services/api'
 
 const REMEMBER_KEY = 'alertsync_remember'
@@ -9,6 +9,23 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(null)
 
   const isAuthenticated = computed(() => !!token.value)
+
+  // Foto de perfil (la sube la app del iPhone). Se pide aparte y solo cuando cambia.
+  const photo = ref(null)
+  let photoLoadedFor = undefined
+  async function refreshPhoto() {
+    const stamp = user.value?.photo_updated_at || null
+    if (!token.value || stamp === photoLoadedFor) return
+    photoLoadedFor = stamp
+    if (!stamp) { photo.value = null; return }
+    try {
+      const { data } = await api.get('/auth/photo')
+      photo.value = data.photo || null
+    } catch {
+      photoLoadedFor = undefined
+    }
+  }
+  watch(() => user.value?.photo_updated_at, refreshPhoto)
 
   function loadFromStorage() {
     token.value = localStorage.getItem('alertsync_token') || sessionStorage.getItem('alertsync_token')
@@ -189,6 +206,8 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     fetchMe,
     applyUserUpdate,
+    photo,
+    refreshPhoto,
     changePassword,
     loadFromStorage,
     loadRememberedCredentials,

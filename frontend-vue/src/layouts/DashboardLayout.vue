@@ -22,7 +22,7 @@ const { start: startHeartbeat, stop: stopHeartbeat } = useSessionHeartbeat({
     if (JSON.stringify(fresh) !== JSON.stringify(auth.user)) auth.applyUserUpdate(fresh)
   },
 })
-onMounted(startHeartbeat)
+onMounted(() => { startHeartbeat(); auth.refreshPhoto() })
 onUnmounted(stopHeartbeat)
 
 // Aviso "Ahora tienes el plan …" al detectar el cambio.
@@ -154,7 +154,10 @@ async function logout() {
           class="user-pill"
           :class="{ active: route.name === 'profile' }"
         >
-          <div class="user-avatar">👤</div>
+          <div class="user-avatar">
+            <img v-if="auth.photo" :src="auth.photo" alt="Foto de perfil" class="user-avatar-img" />
+            <template v-else>👤</template>
+          </div>
           <div class="user-info">
             <div class="user-name">{{ auth.user?.name || 'Usuario' }}</div>
             <div class="user-role">Plan {{ auth.user?.plan || 'Demo' }}</div>
@@ -273,4 +276,5 @@ async function logout() {
 .plan-toast.premium { background: linear-gradient(135deg, #F5C542, #D99A1E); color: #1A1300; }
 .plan-toast-enter-active, .plan-toast-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
 .plan-toast-enter-from, .plan-toast-leave-to { opacity: 0; transform: translate(-50%, -10px); }
+.user-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 </style>
