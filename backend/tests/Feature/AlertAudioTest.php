@@ -55,4 +55,23 @@ class AlertAudioTest extends TestCase
             ->assertOk();
         Mail::assertNotSent(SosAudio::class);
     }
+
+    public function test_reports_failure_when_email_cannot_be_sent(): void
+    {
+        // El relay de correo responde error: la app debe enterarse (antes decía "enviado").
+        config(['mail.default' => 'relay', 'mail.mailers.relay.endpoint' => 'https://relay.test/api/send',
+            'mail.mailers.relay.secret' => 'x']);
+        \Illuminate\Support\Facades\Http::fake(['relay.test/*' => \Illuminate\Support\Facades\Http::response(['ok' => false], 502)]);
+        $user = User::factory()->create(['plan' => 'Premium']);
+        Sanctum::actingAs($user);
+        Contact::create(['user_id' => $user->id, 'name' => 'Mamá', 'email' => 'mama@example.com',
+            'verified' => true, 'notify_email' => true, 'priority' => 1]);
+        $alert = \App\Models\Alert::create(['user_id' => $user->id, 'source' => 'mobile', 'status' => 'sent',
+            'message' => 'SOS', 'contacts_notified' => [['id' => '1', 'name' => 'Mamá', 'email' => 'mama@example.com',
+            'channels' => ['email']]]]);
+
+        $this->postJson("/api/alerts/{$alert->id}/audio", ['audio' => base64_encode(str_repeat('x', 500)), 'duration' => 5])
+            ->assertStatus(502);
+        $this->assertSame(1, $alert->fresh()->metadata['audio_emails']['failed']);
+    }
 }

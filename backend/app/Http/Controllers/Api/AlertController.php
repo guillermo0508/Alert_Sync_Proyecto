@@ -174,18 +174,36 @@ class AlertController extends Controller
         $alert->save();
 
         // Si la alerta ya se canceló, no se manda el audio.
-        if ($alert->status !== 'cancelled') {
-            $ownerName = $user->name ?: 'Un usuario de ALERT SYNC';
-            $notified = $alert->contacts_notified ?? [];
-            dispatch(function () use ($alert, $notified, $ownerName, $bytes) {
-                $this->sendAudioEmails($alert, $notified, $ownerName, $bytes);
-            })->afterResponse();
+        if ($alert->status === 'cancelled') {
+            return response()->json(['message' => 'La alerta ya se canceló: el audio no se envió.', 'alert' => $alert->fresh()]);
         }
 
-        $emails = count(array_filter($alert->contacts_notified ?? [], fn ($c) => $this->wantsEmail($c)));
+        // Se envía antes de responder, para que la app muestre el resultado real (antes decía
+        // "enviado" aunque el correo fallara después).
+        $ownerName = $user->name ?: 'Un usuario de ALERT SYNC';
+        [$sent, $failed, $lastError] = $this->sendAudioEmails($alert, $alert->contacts_notified ?? [], $ownerName, $bytes);
+
+        $metadata = $alert->metadata ?? [];
+        $metadata['audio_emails'] = ['sent' => $sent, 'failed' => $failed, 'error' => $lastError, 'at' => now()->toIso8601String()];
+        $alert->metadata = $metadata;
+        $alert->save();
+
+        if ($sent === 0 && $failed > 0) {
+            return response()->json([
+                'message' => 'El audio se guardó, pero no se pudo enviar por correo. Intenta más tarde.',
+                'error' => $lastError,
+                'alert' => $alert->fresh(),
+            ], 502);
+        }
 
         return response()->json([
-            'message' => $emails > 0 ? "Audio enviado a {$emails} contacto(s)." : 'Audio guardado en la alerta.',
+            'message' => match (true) {
+                $sent === 0 => 'Audio guardado en la alerta (ningún contacto recibe correo).',
+                $failed > 0 => "Audio enviado a {$sent} contacto(s); a {$failed} no se pudo enviar.",
+                default => "Audio enviado a {$sent} contacto(s).",
+            },
+            'emails_sent' => $sent,
+            'emails_failed' => $failed,
             'alert' => $alert->fresh(),
         ]);
     }
@@ -282,9 +300,13 @@ class AlertController extends Controller
         }
     }
 
-    private function sendAudioEmails(Alert $alert, array $notified, string $ownerName, string $bytes): void
+    /** @return array{0:int,1:int,2:?string} [enviados, fallidos, último error] */
+    private function sendAudioEmails(Alert $alert, array $notified, string $ownerName, string $bytes): array
     {
         $sentAt = $this->formatDate($alert->created_at);
+        $sent = 0;
+        $failed = 0;
+        $lastError = null;
         foreach ($notified as $contact) {
             if (! $this->wantsEmail($contact)) {
                 continue;
@@ -298,10 +320,15 @@ class AlertController extends Controller
                     audioBytes: $bytes,
                     mime: $alert->audio_mime ?: 'audio/mp4',
                 ));
+                $sent++;
             } catch (\Throwable $e) {
+                $failed++;
+                $lastError = $e->getMessage();
                 Log::error("Error enviando audio SOS (alerta {$alert->id}) a {$contact['email']}: " . $e->getMessage());
             }
         }
+
+        return [$sent, $failed, $lastError];
     }
 
     private function sendCancellationEmails(Alert $alert, array $notified, string $ownerName): void
