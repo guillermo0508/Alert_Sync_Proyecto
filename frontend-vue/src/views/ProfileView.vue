@@ -204,6 +204,7 @@ async function saveMedical() {
 .page-content {
   padding: var(--space-8);
   max-width: 640px;
+  margin: 0 auto; /* tarjetas centradas en el área de la derecha */
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
