@@ -44,13 +44,13 @@ const info = ref('')
 
 onMounted(() => {
   if (route.query.passwordChanged === '1') {
-    info.value = 'Contraseña actualizada correctamente. Inicia sesión con tu nueva contraseña.'
+    info.value = 'Contraseña actualizada. Se cerró la sesión en todos tus dispositivos (web, iPhone y reloj). Inicia sesión con tu nueva contraseña.'
     auth.clearRememberedCredentials()
     return
   }
 
   if (route.query.sessionExpired === '1') {
-    info.value = 'Tu sesión se cerró porque un administrador actualizó la contraseña de tu cuenta. Inicia sesión con tu nueva contraseña.'
+    info.value = 'Tu sesión se cerró porque la contraseña de tu cuenta cambió (desde la web, la app del iPhone o un administrador). Inicia sesión con tu nueva contraseña.'
     auth.clearRememberedCredentials()
     return
   }
