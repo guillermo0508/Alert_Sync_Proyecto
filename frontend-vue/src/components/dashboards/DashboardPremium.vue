@@ -28,8 +28,14 @@ const vitals = computed(() => {
   const watch = live.value?.devices?.watch || {}
   return [
     { key: 'hr', icon: '❤️', label: 'Pulso', value: v.heart_rate?.value, unit: 'BPM' },
+    { key: 'rest', icon: '🛏️', label: 'Reposo', value: v.resting_heart_rate?.value, unit: 'BPM' },
     { key: 'spo2', icon: '💧', label: 'Oxígeno SpO₂', value: v.spo2?.value, unit: '%' },
+    { key: 'resp', icon: '🌬️', label: 'Respiración', value: v.respiratory_rate?.value, unit: 'rpm' },
+    { key: 'hrv', icon: '〰️', label: 'HRV', value: v.hrv?.value, unit: 'ms' },
+    { key: 'temp', icon: '🌡️', label: 'Temp. muñeca', value: v.skin_temp?.value, unit: '°C' },
     { key: 'steps', icon: '🚶', label: 'Pasos hoy', value: v.steps?.value, unit: 'pasos' },
+    { key: 'kcal', icon: '🔥', label: 'Calorías activas', value: v.active_calories?.value, unit: 'kcal' },
+    { key: 'km', icon: '🗺️', label: 'Distancia', value: v.distance_km?.value, unit: 'km' },
     { key: 'battery', icon: '🔋', label: 'Batería del reloj', value: watch.battery, unit: '%' },
   ]
 })
@@ -297,7 +303,7 @@ function formatDate(value) {
   padding: 0.4rem 0.9rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem;
   background: rgba(245,197,66,0.15); color: var(--premium-gold); border: 1px solid rgba(245,197,66,0.35);
 }
-.vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.vitals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
 .vital-tile {
   display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem;
   border-radius: var(--radius-lg); background: rgba(0,0,0,0.2); border: 1px solid rgba(245,197,66,0.15);

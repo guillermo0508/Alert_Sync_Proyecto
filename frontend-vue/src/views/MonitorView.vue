@@ -84,21 +84,44 @@ function ago(value) {
 }
 const deviceLabel = { watch: '⌚ Reloj', mobile: '📱 Celular' }
 
+// Los mismos datos que el reloj y la app del iPhone: Premium 10, Básico 3 (pulso, pasos y batería).
 const vitals = computed(() => {
   const v = latest.value?.vitals || {}
+  const watch = latest.value?.devices?.watch
   const hr = v.heart_rate?.value
-  return [
+  const rest = v.resting_heart_rate?.value
+  const resp = v.respiratory_rate?.value
+  const battery = watch?.battery != null
+    ? { value: watch.battery, device: 'watch', recorded_at: watch.last_seen }
+    : null
+  const all = [
     {
-      key: 'heart_rate', icon: '❤️', label: 'Ritmo cardíaco', unit: 'lpm', data: v.heart_rate,
+      key: 'heart_rate', icon: '❤️', label: 'Ritmo cardíaco', unit: 'lpm', data: v.heart_rate, basic: true,
       status: hr == null ? null : hr > 120 ? ['Elevado', 'danger'] : hr < 50 ? ['Bajo', 'warning'] : ['Normal', 'success'],
+    },
+    {
+      key: 'resting_heart_rate', icon: '🛏️', label: 'Ritmo en reposo', unit: 'lpm', data: v.resting_heart_rate,
+      status: rest == null ? null : rest > 100 ? ['Elevado', 'warning'] : ['Normal', 'success'],
     },
     {
       key: 'spo2', icon: '🫁', label: 'Oxígeno en sangre', unit: '%', data: v.spo2,
       status: v.spo2?.value == null ? null : v.spo2.value < 92 ? ['Bajo', 'danger'] : ['Normal', 'success'],
     },
-    { key: 'steps', icon: '👣', label: 'Pasos de hoy', unit: '', data: v.steps, status: null },
-    { key: 'skin_temp', icon: '🌡️', label: 'Temperatura de piel', unit: '°C', data: v.skin_temp, status: null },
+    {
+      key: 'respiratory_rate', icon: '🌬️', label: 'Respiración', unit: 'rpm', data: v.respiratory_rate,
+      status: resp == null ? null : resp >= 12 && resp <= 20 ? ['Normal', 'success'] : ['Fuera de rango', 'warning'],
+    },
+    { key: 'hrv', icon: '〰️', label: 'Variabilidad (HRV)', unit: 'ms', data: v.hrv, status: null },
+    { key: 'skin_temp', icon: '🌡️', label: 'Temperatura de muñeca', unit: '°C', data: v.skin_temp, status: null },
+    { key: 'steps', icon: '👣', label: 'Pasos de hoy', unit: '', data: v.steps, status: null, basic: true },
+    { key: 'active_calories', icon: '🔥', label: 'Calorías activas', unit: 'kcal', data: v.active_calories, status: null },
+    { key: 'distance_km', icon: '🗺️', label: 'Distancia', unit: 'km', data: v.distance_km, status: null },
+    {
+      key: 'battery', icon: '🔋', label: 'Batería del reloj', unit: '%', data: battery, basic: true,
+      status: battery == null ? null : battery.value <= 20 ? ['Baja', 'warning'] : null,
+    },
   ]
+  return isPremium.value ? all : all.filter((x) => x.basic)
 })
 
 const devices = computed(() => {
@@ -287,7 +310,7 @@ const hasAnyData = computed(() => {
 .battery { font-size: 0.85rem; color: var(--text-secondary); }
 .battery.low { color: var(--danger); }
 
-.vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+.vitals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-4); }
 .vital-card { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
 .vital-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); }
 .vital-icon { font-size: 1.4rem; }

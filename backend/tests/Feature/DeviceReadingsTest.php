@@ -89,4 +89,21 @@ class DeviceReadingsTest extends TestCase
         $this->getJson('/api/readings/latest')->assertUnauthorized();
         $this->postJson('/api/readings', ['device' => 'watch', 'heart_rate' => 70])->assertUnauthorized();
     }
+
+    public function test_stores_and_returns_all_ten_watch_vitals(): void
+    {
+        \Laravel\Sanctum\Sanctum::actingAs(\App\Models\User::factory()->create(['plan' => 'Premium']));
+        $this->postJson('/api/readings', [
+            'device' => 'watch', 'heart_rate' => 80, 'spo2' => 97, 'steps' => 4000, 'skin_temp' => 34.9,
+            'resting_heart_rate' => 62, 'hrv' => 45, 'respiratory_rate' => 14.5, 'active_calories' => 320,
+            'distance_km' => 2.75, 'battery' => 70,
+        ])->assertCreated();
+
+        $v = $this->getJson('/api/readings/latest')->assertOk()->json('vitals');
+        $this->assertSame(62, $v['resting_heart_rate']['value']);
+        $this->assertSame(45, $v['hrv']['value']);
+        $this->assertEquals(14.5, $v['respiratory_rate']['value']);
+        $this->assertSame(320, $v['active_calories']['value']);
+        $this->assertEquals(2.75, $v['distance_km']['value']);
+    }
 }

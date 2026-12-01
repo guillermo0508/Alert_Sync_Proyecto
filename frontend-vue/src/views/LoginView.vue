@@ -291,8 +291,8 @@ async function submitNewPassword() {
 <template>
   <div class="auth-layout">
     <div class="auth-left">
-      <RouterLink to="/" class="auth-brand">
-        <LogoBrand size="xl" />
+      <RouterLink to="/" class="auth-brand" aria-label="ALERTSYNC, ir al inicio">
+        <LogoBrand size="xl" class="auth-logo" />
       </RouterLink>
       <div class="auth-hero">
         <h2 class="auth-tagline">Bienvenido de vuelta.<br><span class="gradient-text">Tu seguridad te espera.</span></h2>
@@ -565,14 +565,24 @@ async function submitNewPassword() {
 
 .auth-layout { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 .auth-left {
-  display: flex; flex-direction: column; justify-content: space-between;
+  /* Logo grande en el centro del panel, con el mensaje de bienvenida debajo. */
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-8); text-align: center;
   padding: var(--space-10);
   background: linear-gradient(160deg, rgba(159,211,45,0.08), rgba(29,93,110,0.12));
   border-right: 1px solid var(--glass-border);
 }
-.auth-brand { display: flex; align-items: center; text-decoration: none; }
+.auth-brand { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.auth-logo {
+  width: clamp(180px, 20vw, 280px); height: auto;
+  border-radius: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 80px rgba(159,211,45,0.18);
+  transition: transform 0.3s ease;
+}
+.auth-brand:hover .auth-logo { transform: scale(1.03); }
+.auth-hero { display: flex; flex-direction: column; align-items: center; }
 .auth-tagline { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.2; margin-bottom: var(--space-5); }
-.auth-desc { color: var(--text-secondary); max-width: 380px; line-height: 1.7; }
+.auth-desc { color: var(--text-secondary); max-width: 380px; line-height: 1.7; margin: 0 auto; }
 .auth-right { display: flex; align-items: center; justify-content: center; padding: var(--space-10); }
 .auth-form-container { width: 100%; max-width: 420px; }
 .auth-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); }

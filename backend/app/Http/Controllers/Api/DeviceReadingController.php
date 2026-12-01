@@ -31,6 +31,11 @@ class DeviceReadingController extends Controller
             'spo2' => ['nullable', 'integer', 'between:50,100'],
             'steps' => ['nullable', 'integer', 'between:0,200000'],
             'skin_temp' => ['nullable', 'numeric', 'between:20,45'],
+            'resting_heart_rate' => ['nullable', 'integer', 'between:20,200'],
+            'hrv' => ['nullable', 'integer', 'between:1,300'],
+            'respiratory_rate' => ['nullable', 'numeric', 'between:4,60'],
+            'active_calories' => ['nullable', 'integer', 'between:0,20000'],
+            'distance_km' => ['nullable', 'numeric', 'between:0,500'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'accuracy' => ['nullable', 'integer', 'between:0,65535'],
@@ -89,6 +94,11 @@ class DeviceReadingController extends Controller
                 'spo2' => $lastWith('spo2'),
                 'steps' => $lastWith('steps'),
                 'skin_temp' => $lastWith('skin_temp'),
+                'resting_heart_rate' => $lastWith('resting_heart_rate'),
+                'hrv' => $lastWith('hrv'),
+                'respiratory_rate' => $lastWith('respiratory_rate'),
+                'active_calories' => $lastWith('active_calories'),
+                'distance_km' => $lastWith('distance_km'),
             ],
             'location' => $location ? [
                 'lat' => $location->latitude,
@@ -121,6 +131,7 @@ class DeviceReadingController extends Controller
             ->orderBy('recorded_at')
             ->limit(2000)
             ->get(['id', 'device', 'heart_rate', 'spo2', 'steps', 'skin_temp',
+                'resting_heart_rate', 'hrv', 'respiratory_rate', 'active_calories', 'distance_km',
                 'latitude', 'longitude', 'battery', 'recorded_at']);
 
         return response()->json(['locked' => false, 'range' => $range, 'readings' => $readings]);
