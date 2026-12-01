@@ -24,6 +24,19 @@ const activationToken = ref('')
 const resetToken = ref('')
 
 const remember = ref(false)
+
+// Aceptación de Términos y condiciones y Aviso de privacidad (obligatoria para entrar).
+const TERMS_KEY = 'alertsync_terms_accepted'
+function readTermsAccepted() {
+  try { return localStorage.getItem(TERMS_KEY) === '1' } catch { return false }
+}
+const acceptedTerms = ref(readTermsAccepted())
+watch(acceptedTerms, (accepted) => {
+  try {
+    if (accepted) localStorage.setItem(TERMS_KEY, '1')
+    else localStorage.removeItem(TERMS_KEY)
+  } catch { /* el navegador no permite guardar: se pide de nuevo la próxima vez */ }
+})
 const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
@@ -106,6 +119,10 @@ function proceedFromAccountStatus(data, identifier) {
 async function submitEmail() {
   error.value = ''
   info.value = ''
+  if (!acceptedTerms.value) {
+    error.value = 'Debes aceptar los Términos y condiciones y el Aviso de privacidad para continuar.'
+    return
+  }
   loading.value = true
   try {
     const data = await auth.checkEmail(email.value.trim())
@@ -318,9 +335,24 @@ async function submitNewPassword() {
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
+          <div class="terms-box" :class="{ accepted: acceptedTerms }">
+            <label class="terms-check">
+              <input v-model="acceptedTerms" type="checkbox" required />
+              <span>
+                Acepto los
+                <RouterLink to="/terms" target="_blank" rel="noopener">Términos y condiciones</RouterLink>
+                y el
+                <RouterLink to="/privacy" target="_blank" rel="noopener">Aviso de privacidad</RouterLink>
+                de ALERTSYNC.
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full" :disabled="loading || !acceptedTerms"
+                  :title="acceptedTerms ? '' : 'Acepta los Términos y condiciones y el Aviso de privacidad para continuar'">
             {{ loading ? 'Verificando...' : 'Continuar' }}
           </button>
+          <p v-if="!acceptedTerms" class="terms-hint">Para continuar, acepta los Términos y condiciones y el Aviso de privacidad.</p>
         </form>
 
         <!-- Paso 1b: el correo es de un administrador -> pide su usuario -->
@@ -497,6 +529,18 @@ async function submitNewPassword() {
 </template>
 
 <style scoped>
+.terms-box {
+  margin: var(--space-2) 0 var(--space-4); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-bg);
+}
+.terms-box.accepted { border-color: rgba(159,211,45,0.45); }
+.terms-check { display: flex; align-items: flex-start; gap: var(--space-3); cursor: pointer;
+  font-size: 0.88rem; line-height: 1.45; color: var(--text-secondary); }
+.terms-check input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--brand-lime); }
+.terms-check a { color: var(--brand-lime); font-weight: 700; text-decoration: underline; }
+.auth-form .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; filter: grayscale(0.4); }
+.terms-hint { margin-top: var(--space-2); font-size: 0.8rem; color: var(--text-muted); text-align: center; }
+
 .auth-layout { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 .auth-left {
   display: flex; flex-direction: column; justify-content: space-between;
