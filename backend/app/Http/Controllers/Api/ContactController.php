@@ -61,9 +61,10 @@ class ContactController extends Controller
         $contact = Contact::create([
             ...$validated,
             'user_id' => $request->user()->id,
-            'notify_sms' => $validated['notify_sms'] ?? true,
+            'notify_sms' => false, // no hay SMS: el aviso es por correo
             'notify_call' => $validated['notify_call'] ?? false,
-            'notify_email' => $validated['notify_email'] ?? false,
+            // El correo es el canal del SOS: activado siempre que el contacto tenga correo.
+            'notify_email' => ! empty($validated['email']) && ($validated['notify_email'] ?? true),
             'priority' => $validated['priority'] ?? 1,
             'verified' => false,
         ]);
@@ -106,6 +107,7 @@ class ContactController extends Controller
 
         $emailChanged = array_key_exists('email', $validated) && $validated['email'] !== $contact->email;
 
+        $validated['notify_sms'] = false; // no hay SMS: el aviso es por correo
         $contact->update($validated);
 
         $mailSent = true;

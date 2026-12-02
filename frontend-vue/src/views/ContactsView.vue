@@ -33,9 +33,9 @@ const form = ref({
   phone: '',
   email: '',
   relationship: '',
-  notify_sms: true,
+  notify_sms: false,
   notify_call: false,
-  notify_email: false,
+  notify_email: true,
   priority: 1,
 })
 
@@ -97,8 +97,8 @@ async function loadContacts({ silent = false } = {}) {
   if (!silent) loading.value = true
   if (auth.token === 'demo-token') {
     contacts.value = [
-      { id: '1', name: 'Mamá', phone: '+52 33 1111 2222', notify_sms: true, notify_call: true },
-      { id: '2', name: 'Papá', phone: '+52 33 3333 4444', notify_sms: true },
+      { id: '1', name: 'Mamá', phone: '+52 33 1111 2222', email: 'mama@ejemplo.com', notify_email: true, notify_call: true },
+      { id: '2', name: 'Papá', phone: '+52 33 3333 4444', email: 'papa@ejemplo.com', notify_email: true },
     ]
     loading.value = false
     return
@@ -127,7 +127,7 @@ async function saveContact() {
       }
       schedulePoll()
     }
-    form.value = { name: '', phone: '', email: '', relationship: '', notify_sms: true, notify_call: false, notify_email: false, priority: 1 }
+    form.value = { name: '', phone: '', email: '', relationship: '', notify_sms: false, notify_call: false, notify_email: true, priority: 1 }
     showForm.value = false
   } catch (e) {
     error.value = e.response?.data?.message || 'Error al guardar contacto.'
@@ -165,10 +165,9 @@ async function resendVerification(contact) {
 
 function channels(contact) {
   return [
-    contact.notify_sms ? 'SMS' : null,
+    contact.email ? 'Correo' : null,
     contact.notify_call ? 'Llamada' : null,
-    contact.notify_email ? 'Email' : null,
-  ].filter(Boolean).join(' + ') || 'Sin canal'
+  ].filter(Boolean).join(' + ') || 'Sin correo'
 }
 </script>
 
@@ -207,9 +206,7 @@ function channels(contact) {
           <input v-model="form.relationship" class="form-input" placeholder="Relación (ej. Mamá)" />
         </div>
         <div class="checkboxes">
-          <label><input v-model="form.notify_sms" type="checkbox" /> SMS</label>
           <label><input v-model="form.notify_call" type="checkbox" /> Llamada</label>
-          <label><input v-model="form.notify_email" type="checkbox" /> Email</label>
         </div>
         <button type="submit" class="btn btn-primary">Guardar contacto</button>
       </form>

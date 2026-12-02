@@ -14,12 +14,12 @@ const content = ref({
   features: [
     { icon: '⌚', title: 'Integración con Smartwatch', text: 'Activa el botón SOS con un solo toque desde tu reloj inteligente vinculado.' },
     { icon: '❤️', title: 'Signos Vitales en Tiempo Real', text: 'Tu reloj envía tu pulso y otros signos vitales cada 5 segundos y, con Premium, avisa a tus contactos si tu pulso es anormal.' },
-    { icon: '👥', title: 'Contactos de Emergencia', text: 'Gestiona contactos de confianza con notificaciones por SMS, correo o llamada.' },
+    { icon: '👥', title: 'Contactos de Emergencia', text: 'Gestiona contactos de confianza con avisos por correo con tu ubicación.' },
   ],
   faqs: [
     { q: '¿Qué pasa si no tengo un plan contratado?', a: 'Puedes explorar el sistema en modo Demo, sin costo, para conocer los menús de los planes Básico y Premium antes de contratar uno.' },
     { q: '¿Puedo cambiar de plan más adelante?', a: 'Sí. Desde la sección "Suscripción" de tu panel puedes actualizar o programar un cambio de plan cuando lo necesites.' },
-    { q: '¿Cómo se notifica a mis contactos de emergencia?', a: 'Al activar el SOS, tus contactos configurados reciben la alerta por SMS, llamada o correo, junto con tu ubicación si está disponible.' },
+    { q: '¿Cómo se notifica a mis contactos de emergencia?', a: 'Al activar el SOS, tus contactos configurados reciben la alerta por correo, junto con tu ubicación si está disponible.' },
   ],
   cta_title: '¿Listo para proteger a los que más quieres?',
   cta_subtitle: 'Crea tu cuenta hoy y activa tu red de seguridad personal en minutos.',

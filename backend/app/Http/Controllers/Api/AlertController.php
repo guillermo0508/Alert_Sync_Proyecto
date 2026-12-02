@@ -100,10 +100,8 @@ class AlertController extends Controller
             'name' => $contact->name,
             'phone' => $contact->phone,
             'email' => $contact->email,
-            'channels' => array_values(array_filter([
-                $contact->notify_sms ? 'sms' : null,
-                $contact->notify_email ? 'email' : null,
-            ])),
+            // Solo correo (no hay proveedor de SMS).
+            'channels' => $contact->email ? ['email'] : [],
         ])->all();
 
         $alert = Alert::create([
@@ -295,8 +293,6 @@ class AlertController extends Controller
             } catch (\Throwable $e) {
                 Log::error("Error enviando correo SOS (alerta {$alert->id}) a {$contact['email']}: " . $e->getMessage());
             }
-            // SMS: pendiente de configurar un proveedor (p. ej. Twilio). Los contactos con canal 'sms'
-            // quedan registrados en contacts_notified para cuando se integre.
         }
     }
 
