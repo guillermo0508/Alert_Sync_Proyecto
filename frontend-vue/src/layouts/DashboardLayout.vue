@@ -133,6 +133,15 @@ async function logout() {
           </li>
           <li>
             <RouterLink
+              to="/dashboard/manual"
+              class="sidebar-link"
+              :class="{ active: route.name === 'manual' }"
+            >
+              <span class="nav-icon">📖</span> Manual de uso
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink
               to="/dashboard/change-password"
               class="sidebar-link"
               :class="{ active: route.name === 'change-password' }"

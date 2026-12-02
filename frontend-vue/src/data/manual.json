@@ -1,0 +1,306 @@
+[
+  {
+    "id": "inicio",
+    "icon": "🚀",
+    "symbol": "flag.checkered",
+    "title": "Primeros pasos",
+    "intro": "Lo que necesitas hacer una sola vez para que AlertSync te proteja.",
+    "items": [
+      {
+        "title": "1. Crea tu cuenta",
+        "steps": [
+          "Entra a la página web de AlertSync y toca «Registrarse».",
+          "Escribe tu nombre, correo, teléfono y una contraseña segura (mínimo 8 caracteres con mayúscula, minúscula, número y carácter especial).",
+          "Acepta los Términos y condiciones y el Aviso de privacidad. Solo se pide la primera vez."
+        ]
+      },
+      {
+        "title": "2. Elige un plan",
+        "text": "Al registrarte estás en modo Demo: puedes ver cómo funciona todo, pero el SOS no avisa a nadie. Ve a «Suscripción» en la web, elige Básico o Premium y paga con tu tarjeta para activar el sistema."
+      },
+      {
+        "title": "3. Inicia sesión en el iPhone",
+        "steps": [
+          "Abre la app AlertSync en tu iPhone.",
+          "Escribe el mismo correo y contraseña de la web.",
+          "Permite la ubicación, las notificaciones y el micrófono cuando la app lo pida: se usan para mandar tu ubicación y el audio en una emergencia."
+        ]
+      },
+      {
+        "title": "4. Agrega tus contactos de emergencia",
+        "text": "En la web («Contactos») o en el iPhone («Más → Contactos») agrega a las personas que deben enterarse si te pasa algo. Cada contacto recibe un correo para confirmar; solo los contactos confirmados reciben tus alertas."
+      },
+      {
+        "title": "5. Vincula tu Apple Watch",
+        "text": "Abre AlertSync en el reloj y elige «Vincular con código» o «Vincular por Bluetooth». El código de 6 dígitos lo encuentras en la web («Código Reloj») o en el iPhone (pestaña «Reloj» → «Vincular / sincronizar reloj»).",
+        "tip": "Con eso ya estás protegido: el SOS funciona desde el iPhone y desde el reloj."
+      }
+    ]
+  },
+  {
+    "id": "planes",
+    "icon": "⭐",
+    "symbol": "star.fill",
+    "title": "Planes",
+    "intro": "Qué incluye cada plan.",
+    "items": [
+      {
+        "title": "Demo (gratis)",
+        "text": "Vista previa de la app, la web y el reloj. Puedes probar el botón SOS como simulación, pero no se avisa a ningún contacto."
+      },
+      {
+        "title": "Básico · $100 MXN al mes",
+        "steps": [
+          "Hasta 5 contactos de emergencia.",
+          "Alertas SOS desde el iPhone y el Apple Watch con tu ubicación.",
+          "Signos vitales básicos en tiempo real: pulso, pasos y batería."
+        ]
+      },
+      {
+        "title": "Premium · $200 MXN al mes",
+        "steps": [
+          "Hasta 15 contactos de emergencia.",
+          "Todos los signos vitales: pulso, reposo, oxígeno, HRV, respiración, temperatura, pasos, calorías y distancia.",
+          "Alerta automática a tus contactos si tu pulso es anormal (menos de 40 o más de 140 latidos por minuto).",
+          "Gráficas e historial de signos vitales en la web y estadísticas en el iPhone."
+        ]
+      },
+      {
+        "title": "Cambiar o cancelar el plan",
+        "text": "En la web: «Suscripción». En el iPhone: «Más → Cuenta → Mi Plan → Cambiar», eligiendo una de tus tarjetas guardadas. Para que no se renueve, usa «Cancelar Renovación / Suscripción»: el plan sigue vigente hasta su fecha de vencimiento."
+      }
+    ]
+  },
+  {
+    "id": "web",
+    "icon": "💻",
+    "symbol": "globe",
+    "title": "Página web",
+    "intro": "Desde la web administras tu cuenta, tus contactos y tu plan, y ves lo que envían tu iPhone y tu reloj. El SOS no se activa desde la web.",
+    "items": [
+      {
+        "title": "Menú",
+        "text": "Pantalla principal con el estado de tu sistema, accesos rápidos y el código para tu reloj. En Premium se muestra el «Menú Premium»."
+      },
+      {
+        "title": "En vivo",
+        "text": "Muestra los signos vitales que envía tu reloj y la última ubicación de tu celular (con botón para abrirla en Google Maps). Se actualiza cada 20 segundos. En Premium también ves gráficas de ritmo cardíaco y oxígeno por periodo."
+      },
+      {
+        "title": "Código Reloj",
+        "steps": [
+          "Abre «Código Reloj» y espera a que aparezca el código de 6 dígitos.",
+          "En el Apple Watch toca «Vincular con código» y escríbelo.",
+          "El reloj inicia sesión solo y la página muestra «¡Apple Watch Conectado!».",
+          "Si el código caduca, toca «Generar nuevo código»."
+        ]
+      },
+      {
+        "title": "Contactos",
+        "text": "Agrega, edita o elimina tus contactos de emergencia (nombre, teléfono, correo y parentesco). Arriba ves cuántos llevas del límite de tu plan (por ejemplo 2/5). Cada contacto debe confirmar desde el correo que le llega.",
+        "tip": "Sin correo un contacto no puede recibir la alerta: todos los avisos se mandan por correo."
+      },
+      {
+        "title": "Historial",
+        "text": "Lista de todas tus alertas SOS: fecha, origen (iPhone o Apple Watch), estado y ubicación con enlace a Google Maps. Está sincronizado con el iPhone y el reloj."
+      },
+      {
+        "title": "Suscripción",
+        "text": "Ve tu plan actual, la fecha de corte y el próximo plan. Desde aquí contratas o cambias de plan pagando con tarjeta."
+      },
+      {
+        "title": "Mi perfil y ficha médica",
+        "text": "Toca tu nombre abajo en el menú lateral. Puedes editar nombre, correo y teléfono, y llenar tu ficha médica (tipo de sangre y alergias o condiciones, con «+» para agregar varias). La ficha va en el correo de alerta para quien te atienda y se ve también en el iPhone y el reloj.",
+        "tip": "La foto de perfil se cambia desde el iPhone (Más → Cuenta)."
+      },
+      {
+        "title": "Cambiar contraseña",
+        "text": "Escribe tu contraseña actual y la nueva dos veces. Por seguridad se cierra la sesión en todos tus dispositivos (web, iPhone y reloj) y tendrás que entrar de nuevo con la nueva contraseña."
+      },
+      {
+        "title": "Apple Watch (menú lateral)",
+        "text": "Muestra si tu reloj está vinculado (🟢) o no (⚪) y te lleva a vincularlo o a ver su código."
+      },
+      {
+        "title": "Tema claro u oscuro y cerrar sesión",
+        "text": "El botón junto al logo cambia entre tema claro y oscuro. «Cerrar sesión» sale solo de la web."
+      }
+    ]
+  },
+  {
+    "id": "iphone",
+    "icon": "📱",
+    "symbol": "iphone",
+    "title": "App del iPhone",
+    "intro": "La app del iPhone es tu botón de emergencia y el centro de control de tu Apple Watch. Tiene 5 pestañas abajo: Inicio, Reloj, Historial, Mapa y Más.",
+    "items": [
+      {
+        "title": "Inicio · botón SOS",
+        "steps": [
+          "Toca el botón rojo SOS.",
+          "Si tienes activada la cuenta regresiva, verás «¡Enviando Alerta SOS en 5s!» con un botón «CANCELAR ALERTA» por si fue un error.",
+          "Al terminar se manda un correo a tus contactos confirmados con tu ubicación, tu mensaje y tu ficha médica.",
+          "Si activaste «Grabar audio al activar», se graban 20 segundos de audio y se mandan por correo a tus contactos."
+        ],
+        "tip": "Si ya enviaste la alerta y estás a salvo, cancélala desde el aviso de Inicio o desde Historial: tus contactos reciben un correo avisando que la alerta fue cancelada."
+      },
+      {
+        "title": "Reloj",
+        "text": "Muestra en tiempo real (cada 5 segundos) los datos de tu Apple Watch: ritmo cardíaco, pasos, batería y, en Premium, oxígeno, reposo, HRV, respiración, temperatura, calorías y distancia. Abajo hay estadísticas con gráficas. Si el reloj detecta una caída, aquí aparece «¡ALERTA DE CAÍDA DETECTADA!».",
+        "tip": "Toca «Vincular / sincronizar reloj» para ver el código de 6 dígitos o mandar tu sesión al reloj por Bluetooth."
+      },
+      {
+        "title": "Historial",
+        "steps": [
+          "Ves todas tus alertas agrupadas, con filtros arriba.",
+          "Toca una alerta activa para cancelarla.",
+          "Mantén presionada una alerta para borrarla (también se borra en la web y el reloj).",
+          "En el menú ⋯ puedes borrar varias o «Recuperar alertas borradas»."
+        ]
+      },
+      {
+        "title": "Mapa",
+        "text": "Muestra tu ubicación actual y dónde se enviaron tus alertas. Si no aparece, usa los botones para abrir los permisos de ubicación o encender el GPS en Ajustes de iOS."
+      },
+      {
+        "title": "Más · Llamar a emergencias",
+        "text": "El botón rojo «Llamar a emergencias» marca al 911 después de confirmar. Úsalo si necesitas ayuda oficial además de avisar a tus contactos."
+      },
+      {
+        "title": "Más · Contactos",
+        "text": "Agrega, edita o borra tus contactos de emergencia, igual que en la web. Se muestra cuántos llevas del límite de tu plan."
+      },
+      {
+        "title": "Más · Ficha médica",
+        "text": "Tu tipo de sangre y tus alergias o condiciones (toca «+» para agregar cada una). Se envía en el correo de alerta y se ve en el reloj y la web."
+      },
+      {
+        "title": "Más · Ajustes",
+        "steps": [
+          "Cuenta regresiva: espera unos segundos antes de enviar el SOS para poder cancelarlo.",
+          "Sonido de alarma: suena una sirena al activar el SOS.",
+          "Grabar audio al activar: graba 20 segundos y los manda por correo a tus contactos.",
+          "Compartir ubicación en vivo: manda tu ubicación con la alerta.",
+          "Notificaciones push: avisos en tu iPhone.",
+          "Mensaje del celular y Mensaje del reloj: el texto que reciben tus contactos en cada caso. Puedes usar el mensaje predeterminado."
+        ]
+      },
+      {
+        "title": "Más · Cuenta",
+        "text": "Tus datos personales y tu foto de perfil, tu plan (cambiarlo o cancelar la renovación), cambiar contraseña, Términos, Aviso de privacidad y Cerrar sesión.",
+        "tip": "Al cerrar sesión en el iPhone también se cierra en el reloj."
+      },
+      {
+        "title": "Más · Método de pago e Historial de pagos",
+        "text": "Guarda varias tarjetas, elige cuál es la principal o bórralas. La app detecta la marca de la tarjeta y valida los dígitos. En «Historial de pagos» ves tus recibos."
+      }
+    ]
+  },
+  {
+    "id": "reloj",
+    "icon": "⌚",
+    "symbol": "applewatch",
+    "title": "Apple Watch",
+    "intro": "El reloj te permite pedir ayuda sin sacar el celular y vigila tu pulso y tus caídas.",
+    "items": [
+      {
+        "title": "Iniciar sesión",
+        "text": "Elige «Vincular con código» y escribe los 6 dígitos que ves en la web o en el iPhone, o «Vincular por Bluetooth» con el iPhone cerca y AlertSync abierto."
+      },
+      {
+        "title": "Botón SOS",
+        "steps": [
+          "En la pantalla principal toca el botón SOS.",
+          "Si la cuenta regresiva está activada tienes 5 segundos para cancelar.",
+          "El reloj suena y vibra, y tus contactos reciben el correo con tu ubicación.",
+          "Después aparece «Cancelar alerta» por unos segundos por si ya estás bien."
+        ]
+      },
+      {
+        "title": "Alerta por pulso anormal (Premium)",
+        "text": "Si tu pulso baja de 40 o sube de 140 latidos por minuto, el reloj empieza una cuenta de 15 segundos. Si no la cancelas, avisa a tus contactos. Se activa o desactiva en Ajustes del reloj."
+      },
+      {
+        "title": "Detección de caídas",
+        "text": "Actívala en Ajustes del reloj. Si detecta un golpe fuerte y luego quietud, tienes 30 segundos para cancelar; si no, se avisa a tus contactos. Con «Probar detección» puedes ver cómo funciona."
+      },
+      {
+        "title": "Salud y estadísticas",
+        "text": "Ves tu pulso y tus datos de salud con gráficas. Si no aparecen, permite el acceso en el iPhone: Ajustes → Salud → Apps → AlertSync."
+      },
+      {
+        "title": "Contactos, historial y ficha médica",
+        "text": "Puedes ver tus contactos confirmados, tus alertas (toca una para cancelarla o borrarla) y tu ficha médica. Para agregar o editar contactos usa el iPhone o la web."
+      },
+      {
+        "title": "Ajustes del reloj",
+        "steps": [
+          "Cuenta regresiva SOS, Sonido al alertar y Vibrar al alertar.",
+          "Alerta pulso anormal (solo Premium).",
+          "Monitoreo en tiempo real: manda tus datos al iPhone cada 5 segundos (usa más batería).",
+          "Detección de caídas.",
+          "Cerrar sesión: sale solo del reloj, el iPhone sigue con la sesión iniciada."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emergencia",
+    "icon": "🆘",
+    "symbol": "sos",
+    "title": "En una emergencia",
+    "intro": "Qué hacer paso a paso.",
+    "items": [
+      {
+        "title": "Pide ayuda",
+        "steps": [
+          "Toca SOS en el reloj o en el iPhone.",
+          "No canceles la cuenta regresiva: deja que la alerta se envíe.",
+          "Si puedes, quédate en un lugar seguro con el celular encendido para que tu ubicación sea correcta.",
+          "Si es grave, llama también al 911 desde «Más → Llamar a emergencias»."
+        ]
+      },
+      {
+        "title": "Qué reciben tus contactos",
+        "text": "Un correo con tu nombre, tu mensaje de emergencia, tu ubicación con enlace al mapa y tu ficha médica. Si activaste la grabación, otro correo con 20 segundos de audio."
+      },
+      {
+        "title": "Si fue un error",
+        "text": "Cancela la alerta desde el iPhone (Inicio o Historial) o desde el reloj. Tus contactos reciben un correo diciendo que la alerta fue cancelada."
+      }
+    ]
+  },
+  {
+    "id": "problemas",
+    "icon": "🛠️",
+    "symbol": "wrench.and.screwdriver.fill",
+    "title": "Solución de problemas",
+    "intro": "Respuestas a los problemas más comunes.",
+    "items": [
+      {
+        "title": "Mis contactos no reciben la alerta",
+        "text": "Revisa que tengan correo y que hayan confirmado desde el correo de invitación. Pídeles que revisen su carpeta de spam."
+      },
+      {
+        "title": "El reloj dice que no está conectado",
+        "text": "Abre AlertSync en el iPhone y en el reloj, acércalos y revisa que el Bluetooth esté encendido. En la pestaña «Reloj» del iPhone toca «Vincular / sincronizar reloj»."
+      },
+      {
+        "title": "No aparecen los signos vitales (--)",
+        "text": "Revisa que el reloj esté bien puesto en la muñeca y que «Monitoreo en tiempo real» esté activado. Permite el acceso a Salud en Ajustes → Salud → Apps → AlertSync. Recuerda que el plan Básico solo muestra pulso, pasos y batería."
+      },
+      {
+        "title": "No se ve mi ubicación",
+        "text": "En el iPhone ve a Ajustes → Privacidad → Localización → AlertSync y elige «Siempre» o «Al usar la app»."
+      },
+      {
+        "title": "Se cerró mi sesión",
+        "text": "Pasa cuando cambias la contraseña (se cierra en todos tus dispositivos) o cuando cierras sesión en el iPhone (también se cierra en el reloj). Vuelve a entrar con tu correo y contraseña."
+      },
+      {
+        "title": "No puedo agregar más contactos",
+        "text": "Llegaste al límite de tu plan (5 en Básico, 15 en Premium). Borra uno o cambia a Premium."
+      }
+    ]
+  }
+]

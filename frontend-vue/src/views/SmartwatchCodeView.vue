@@ -141,7 +141,7 @@ onUnmounted(() => {
       <div>
         <div class="topbar-tag">VINCULACIÓN RÁPIDA</div>
         <h1 class="topbar-title">Código de Acceso para <span>Apple Watch</span> ⌚</h1>
-        <p class="topbar-subtitle">Inicia sesión en la app Wear OS de tu reloj sin necesidad de escribir correos ni contraseñas complejas.</p>
+        <p class="topbar-subtitle">Inicia sesión en la app de tu Apple Watch sin necesidad de escribir correos ni contraseñas complejas.</p>
       </div>
 
       <div class="watch-status-pill" :class="{ linked: isWatchLinked }">

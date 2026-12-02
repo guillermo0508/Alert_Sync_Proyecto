@@ -207,6 +207,7 @@ onMounted(async () => {
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
+        <RouterLink to="/manual">Manual de uso</RouterLink>
         <RouterLink to="/terms">Términos y Condiciones</RouterLink>
         <RouterLink to="/privacy">Aviso de Privacidad</RouterLink>
       </div>

@@ -32,6 +32,12 @@ const router = createRouter({
       component: () => import('@/views/PrivacyView.vue'),
     },
     {
+      path: '/manual',
+      name: 'manual-public',
+      component: () => import('@/views/ManualView.vue'),
+      meta: { standalone: true },
+    },
+    {
       path: '/verify-contact/:id',
       name: 'verify-contact',
       component: () => import('@/views/VerifyContactView.vue'),
@@ -81,6 +87,11 @@ const router = createRouter({
           path: 'monitor',
           name: 'monitor',
           component: () => import('@/views/MonitorView.vue'),
+        },
+        {
+          path: 'manual',
+          name: 'manual',
+          component: () => import('@/views/ManualView.vue'),
         },
         {
           path: 'smartwatch-code',
