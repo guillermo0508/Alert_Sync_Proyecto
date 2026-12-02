@@ -20,6 +20,9 @@ class DeviceReadingController extends Controller
     /** Las lecturas más viejas que esto se borran al guardar una nueva. */
     private const RETENTION_DAYS = 30;
 
+    /** Máximo de puntos que se mandan a las gráficas (se reparten en todo el rango). */
+    private const MAX_CHART_POINTS = 1500;
+
     /** Un dispositivo se considera "en línea" si reportó en estos minutos. */
     private const ONLINE_MINUTES = 10;
 
@@ -126,13 +129,30 @@ class DeviceReadingController extends Controller
         $range = $request->query('range', '24h');
         $hours = self::RANGES[$range] ?? 24;
 
-        $readings = DeviceReading::where('user_id', $user->id)
-            ->where('recorded_at', '>=', now()->subHours($hours))
-            ->orderBy('recorded_at')
-            ->limit(2000)
-            ->get(['id', 'device', 'heart_rate', 'spo2', 'steps', 'skin_temp',
-                'resting_heart_rate', 'hrv', 'respiratory_rate', 'active_calories', 'distance_km',
-                'latitude', 'longitude', 'battery', 'recorded_at']);
+        $query = DeviceReading::where('user_id', $user->id)
+            ->where('recorded_at', '>=', now()->subHours($hours));
+
+        // Con lecturas cada 5 s hay muchos puntos: se toman repartidos en todo el rango
+        // (siempre incluyendo la más reciente) para que la gráfica llegue hasta ahora.
+        $total = (clone $query)->count();
+        $step = max(1, (int) ceil($total / self::MAX_CHART_POINTS));
+
+        $readings = [];
+        $last = null;
+        $index = 0;
+        $columns = ['id', 'device', 'heart_rate', 'spo2', 'steps', 'skin_temp',
+            'resting_heart_rate', 'hrv', 'respiratory_rate', 'active_calories', 'distance_km',
+            'latitude', 'longitude', 'battery', 'recorded_at'];
+        foreach ($query->orderBy('recorded_at')->orderBy('id')->select($columns)->cursor() as $reading) {
+            if ($index % $step === 0) {
+                $readings[] = $reading;
+            }
+            $last = $reading;
+            $index++;
+        }
+        if ($last && end($readings) !== $last) {
+            $readings[] = $last;
+        }
 
         return response()->json(['locked' => false, 'range' => $range, 'readings' => $readings]);
     }

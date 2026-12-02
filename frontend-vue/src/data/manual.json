@@ -84,7 +84,7 @@
       },
       {
         "title": "En vivo",
-        "text": "Muestra los signos vitales que envía tu reloj y la última ubicación de tu celular (con botón para abrirla en Google Maps). Se actualiza cada 20 segundos. En Premium también ves gráficas de ritmo cardíaco y oxígeno por periodo."
+        "text": "Muestra los signos vitales que envía tu reloj y la última ubicación de tu celular (con botón para abrirla en Google Maps). Se actualiza cada 5 segundos. En Premium también ves gráficas de ritmo cardíaco y oxígeno por periodo."
       },
       {
         "title": "Código Reloj",

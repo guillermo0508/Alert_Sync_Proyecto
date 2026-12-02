@@ -6,8 +6,11 @@ import { useAuthStore } from '@/stores/auth'
 
 Chart.register(...registerables)
 
-/** Cada cuánto se vuelve a consultar el servidor mientras la página está visible. */
-const REFRESH_MS = 20_000
+/** Cada cuánto se vuelve a consultar el servidor mientras la página está visible (en vivo). */
+const REFRESH_MS = 5_000
+/** Las gráficas (más pesadas) se recargan cada 30 s; los valores en vivo, cada 5 s. */
+const HISTORY_EVERY_MS = 30_000
+let lastHistoryLoad = 0
 
 const auth = useAuthStore()
 const isPremium = computed(() => auth.user?.plan === 'Premium')
@@ -37,9 +40,11 @@ async function loadHistory() {
   history.value = data.readings || []
 }
 
-async function refresh() {
+async function refresh(withHistory = true) {
   try {
-    await Promise.all([loadLatest(), isPremium.value ? loadHistory() : Promise.resolve()])
+    const loadCharts = isPremium.value && (withHistory || Date.now() - lastHistoryLoad >= HISTORY_EVERY_MS)
+    await Promise.all([loadLatest(), loadCharts ? loadHistory() : Promise.resolve()])
+    if (loadCharts) lastHistoryLoad = Date.now()
     lastUpdated.value = Date.now()
     error.value = ''
   } catch (e) {
@@ -51,7 +56,7 @@ async function refresh() {
 
 function startPolling() {
   stopPolling()
-  timer = setInterval(() => { if (!document.hidden) refresh() }, REFRESH_MS)
+  timer = setInterval(() => { if (!document.hidden) refresh(false) }, REFRESH_MS)
 }
 function stopPolling() { if (timer) clearInterval(timer); timer = null }
 function onVisibility() { if (!document.hidden) refresh() }
@@ -59,7 +64,7 @@ function onVisibility() { if (!document.hidden) refresh() }
 onMounted(() => {
   refresh()
   startPolling()
-  clock = setInterval(() => { now.value = Date.now() }, 30_000)
+  clock = setInterval(() => { now.value = Date.now() }, 5_000)
   document.addEventListener('visibilitychange', onVisibility)
 })
 onBeforeUnmount(() => {
@@ -195,7 +200,7 @@ const hasAnyData = computed(() => {
     <div class="topbar">
       <div>
         <h1>En vivo</h1>
-        <p>Datos que envían tu reloj y tu celular · se actualiza cada 20 segundos</p>
+        <p>Datos que envían tu reloj y tu celular · se actualiza cada 5 segundos</p>
       </div>
       <button class="btn btn-secondary btn-sm" :disabled="loading" @click="refresh">
         🔄 {{ lastUpdated ? `Actualizado ${ago(lastUpdated).toLowerCase()}` : 'Actualizar' }}

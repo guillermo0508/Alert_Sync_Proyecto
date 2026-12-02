@@ -106,4 +106,27 @@ class DeviceReadingsTest extends TestCase
         $this->assertSame(320, $v['active_calories']['value']);
         $this->assertEquals(2.75, $v['distance_km']['value']);
     }
+
+    public function test_history_with_many_readings_reaches_the_newest(): void
+    {
+        $me = User::factory()->create(['plan' => 'Premium']);
+        $start = now()->subHours(5);
+        $rows = [];
+        // Una lectura cada 5 s durante 5 horas = 3600 lecturas.
+        for ($i = 0; $i < 3600; $i++) {
+            $rows[] = ['user_id' => $me->id, 'device' => 'watch', 'heart_rate' => 60 + ($i % 40),
+                'recorded_at' => $start->copy()->addSeconds($i * 5), 'created_at' => now(), 'updated_at' => now()];
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DeviceReading::insert($chunk);
+        }
+
+        Sanctum::actingAs($me);
+        $readings = $this->getJson('/api/readings?range=24h')->assertOk()->json('readings');
+
+        $this->assertLessThanOrEqual(1501, count($readings));
+        $newest = end($readings);
+        $this->assertSame(60 + (3599 % 40), $newest['heart_rate']);
+        $this->assertTrue(\Illuminate\Support\Carbon::parse($newest['recorded_at'])->greaterThan(now()->subMinutes(1)));
+    }
 }
