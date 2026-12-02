@@ -37,7 +37,7 @@ const tabs = [
       <div class="preview-banner">
         <div>
           👀 Vista previa del plan <strong>{{ activeTab === 'basico' ? 'Básico' : 'Premium' }}</strong>.
-          El botón SOS solo se activa desde tu Smart Watch vinculado o la app móvil, no desde la web.
+          El botón SOS solo se activa desde tu Apple Watch vinculado o la app móvil, no desde la web.
         </div>
         <RouterLink to="/dashboard/plans" class="btn btn-primary btn-sm">
           Contratar {{ activeTab === 'basico' ? 'Básico' : 'Premium' }}

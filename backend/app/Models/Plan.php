@@ -26,7 +26,7 @@ class Plan extends Model
                 'price_amount' => 100,
                 'features' => [
                     'Hasta 5 contactos de emergencia',
-                    'Alertas SOS desde el celular y el Smart Watch',
+                    'Alertas SOS desde el celular y el Apple Watch',
                     'Signos vitales básicos en tiempo real (pulso, pasos y batería)',
                 ],
                 'max_contacts' => 5,

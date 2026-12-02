@@ -49,7 +49,7 @@ function formatDate(value) {
       <div class="welcome-banner">
         <div>
           <h2>¡Hola, {{ firstName }}! 👋</h2>
-          <p>Tu sistema de seguridad está activo. Smartwatch listo para emergencias.</p>
+          <p>Tu sistema de seguridad está activo. Apple Watch listo para emergencias.</p>
           <div class="flex gap-3 mt-4">
             <span class="badge badge-green">Sistema activo</span>
             <span class="badge badge-cyan">{{ contacts.length || 0 }} contactos</span>
@@ -57,21 +57,21 @@ function formatDate(value) {
         </div>
       </div>
 
-      <!-- Card de acceso y código Smartwatch -->
+      <!-- Card de acceso y código Apple Watch -->
       <div class="watch-access-card">
         <div class="watch-access-left">
           <div class="watch-icon-badge">⌚</div>
           <div>
-            <h3>Código de Acceso para Smartwatch</h3>
+            <h3>Código de Acceso para Apple Watch</h3>
             <p>
               {{ auth.user?.devices?.watch
                 ? 'Tu reloj está vinculado. Puedes obtener un código nuevo o abrir el simulador interactivo.'
-                : 'Genera un código de 6 dígitos para iniciar sesión automáticamente en la app de tu Smartwatch.' }}
+                : 'Genera un código de 6 dígitos para iniciar sesión automáticamente en la app de tu Apple Watch.' }}
             </p>
           </div>
         </div>
         <RouterLink to="/dashboard/smartwatch-code" class="btn btn-primary" style="white-space:nowrap">
-          {{ auth.user?.devices?.watch ? 'Ver Código / Reloj ⌚' : 'Obtener Código Smartwatch ⌚' }}
+          {{ auth.user?.devices?.watch ? 'Ver Código / Reloj ⌚' : 'Obtener Código Apple Watch ⌚' }}
         </RouterLink>
       </div>
 
@@ -101,7 +101,7 @@ function formatDate(value) {
         </div>
         <div class="sos-right">
           <h3>🚨 Panel de Alerta SOS</h3>
-          <p>El botón SOS solo se activa desde tu <strong>Smart Watch</strong> vinculado o la <strong>app móvil</strong> de ALERTSYNC. Al activarse, se notificará a tus contactos con ubicación y mensaje de ayuda.</p>
+          <p>El botón SOS solo se activa desde tu <strong>Apple Watch</strong> vinculado o la <strong>app móvil</strong> de ALERTSYNC. Al activarse, se notificará a tus contactos con ubicación y mensaje de ayuda.</p>
           <div v-if="contacts.length" class="contacts-preview">
             <div v-for="c in contacts.slice(0, 3)" :key="c.id" class="contact-row">
               <span>{{ c.name }}</span>

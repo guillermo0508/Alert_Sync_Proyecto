@@ -130,7 +130,7 @@ async function unlink() {
             style="text-align:center; text-decoration:none"
             @click="close"
           >
-            🔢 Ver código de Smartwatch
+            🔢 Ver código de Apple Watch
           </RouterLink>
           <button class="btn btn-secondary" @click="startScan">Vincular otro dispositivo</button>
           <button class="btn btn-danger-outline" @click="unlink">Desvincular</button>
@@ -148,7 +148,7 @@ async function unlink() {
             style="text-align:center; text-decoration:none"
             @click="close"
           >
-            🔢 Obtener código de acceso para Smartwatch
+            🔢 Obtener código de acceso para Apple Watch
           </RouterLink>
           <button class="btn btn-secondary w-full" @click="startScan">🔗 Buscar por Bluetooth</button>
         </div>

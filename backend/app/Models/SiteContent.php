@@ -25,9 +25,9 @@ class SiteContent extends Model
         return [
             'hero_badge' => 'Sistema activo y listo',
             'hero_title' => 'Tu seguridad, siempre conectada',
-            'hero_subtitle' => 'ALERTSYNC conecta tu celular y tu smartwatch para enviar alertas SOS con tu ubicación a tus contactos de confianza en segundos y vigilar tus signos vitales en tiempo real.',
+            'hero_subtitle' => 'ALERTSYNC conecta tu celular y tu Apple Watch para enviar alertas SOS con tu ubicación a tus contactos de confianza en segundos y vigilar tus signos vitales en tiempo real.',
             'features' => [
-                ['icon' => '⌚', 'title' => 'Integración con Smartwatch', 'text' => 'Activa el botón SOS con un solo toque desde tu reloj inteligente vinculado.'],
+                ['icon' => '⌚', 'title' => 'Integración con Apple Watch', 'text' => 'Activa el botón SOS con un solo toque desde tu Apple Watch vinculado.'],
                 ['icon' => '❤️', 'title' => 'Signos Vitales en Tiempo Real', 'text' => 'Tu reloj envía tu pulso y otros signos vitales cada 5 segundos y, con Premium, avisa a tus contactos si tu pulso es anormal.'],
                 ['icon' => '👥', 'title' => 'Contactos de Emergencia', 'text' => 'Gestiona contactos de confianza con avisos por correo con tu ubicación.'],
             ],

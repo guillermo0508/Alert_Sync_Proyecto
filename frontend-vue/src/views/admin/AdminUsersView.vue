@@ -352,7 +352,7 @@ async function deleteDetailContact(contact) {
             <label class="form-label">Dispositivos</label>
             <div class="device-checks">
               <label class="check-row">
-                <input type="checkbox" v-model="form.devices.watch" /> ⌚ Smartwatch vinculado
+                <input type="checkbox" v-model="form.devices.watch" /> ⌚ Apple Watch vinculado
               </label>
             </div>
           </div>
@@ -398,7 +398,7 @@ async function deleteDetailContact(contact) {
           <div class="detail-section">
             <h4>Dispositivos</h4>
             <p class="text-secondary">
-              ⌚ Smartwatch: {{ detailUser?.devices?.watch ? `Vinculado (${detailUser?.device_names?.watch || 's/n'})` : 'No vinculado' }}
+              ⌚ Apple Watch: {{ detailUser?.devices?.watch ? `Vinculado (${detailUser?.device_names?.watch || 's/n'})` : 'No vinculado' }}
             </p>
           </div>
 

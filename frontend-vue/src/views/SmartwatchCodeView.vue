@@ -15,7 +15,7 @@ const errorMessage = ref('')
 
 // State for live pairing check
 const isWatchLinked = computed(() => !!auth.user?.devices?.watch)
-const watchDeviceName = computed(() => auth.user?.device_names?.watch || 'Smartwatch ALERTSYNC')
+const watchDeviceName = computed(() => auth.user?.device_names?.watch || 'Apple Watch ALERTSYNC')
 let countdownTimer = null
 let pollingTimer = null
 
@@ -88,7 +88,7 @@ function copyCode() {
 }
 
 async function unlinkWatch() {
-  if (!confirm('¿Deseas desvincular tu Smartwatch?')) return
+  if (!confirm('¿Deseas desvincular tu Apple Watch?')) return
   try {
     const { data } = await api.put('/auth/devices', {
       device: 'watch',
@@ -100,7 +100,7 @@ async function unlinkWatch() {
   }
 }
 
-// Check status periodically to detect when smartwatch links
+// Check status periodically to detect when Apple Watch links
 async function checkWatchStatus() {
   try {
     await auth.fetchMe()
@@ -140,13 +140,13 @@ onUnmounted(() => {
     <header class="topbar">
       <div>
         <div class="topbar-tag">VINCULACIÓN RÁPIDA</div>
-        <h1 class="topbar-title">Código de Acceso para <span>Smartwatch</span> ⌚</h1>
+        <h1 class="topbar-title">Código de Acceso para <span>Apple Watch</span> ⌚</h1>
         <p class="topbar-subtitle">Inicia sesión en la app Wear OS de tu reloj sin necesidad de escribir correos ni contraseñas complejas.</p>
       </div>
 
       <div class="watch-status-pill" :class="{ linked: isWatchLinked }">
         <span class="status-indicator-dot"></span>
-        <span>{{ isWatchLinked ? 'Smartwatch Conectado' : 'Esperando Conexión' }}</span>
+        <span>{{ isWatchLinked ? 'Apple Watch Conectado' : 'Esperando Conexión' }}</span>
       </div>
     </header>
 
@@ -161,7 +161,7 @@ onUnmounted(() => {
               <span class="connected-badge">✓</span>
             </div>
             <div class="connected-info">
-              <h2>¡Smartwatch Conectado!</h2>
+              <h2>¡Apple Watch Conectado!</h2>
               <p>Tu dispositivo <strong>{{ watchDeviceName }}</strong> está activo y puede enviar alertas SOS de emergencia en cualquier momento.</p>
             </div>
           </div>
@@ -169,7 +169,7 @@ onUnmounted(() => {
           <div class="connected-actions">
             <button class="btn btn-primary action-btn" @click="addAnotherWatch" :disabled="regenerating">
               <span v-if="regenerating">⏳ Generando código…</span>
-              <span v-else>➕ Agregar otro Smartwatch</span>
+              <span v-else>➕ Agregar otro Apple Watch</span>
             </button>
             <button class="btn btn-danger action-btn" @click="unlinkWatch">
               🔗 Desvincular reloj actual
@@ -185,7 +185,7 @@ onUnmounted(() => {
           <div class="card-header">
             <div class="header-badge">
               <span class="badge-icon">🔐</span>
-              {{ showNewCodeForm ? 'CÓDIGO PARA NUEVO SMARTWATCH' : 'CÓDIGO DE VINCULACIÓN' }}
+              {{ showNewCodeForm ? 'CÓDIGO PARA NUEVO APPLE WATCH' : 'CÓDIGO DE VINCULACIÓN' }}
             </div>
             <div v-if="showNewCodeForm" class="back-link" @click="showNewCodeForm = false">← Volver</div>
             <div v-else-if="expiresInSeconds > 0" class="timer-badge">
@@ -202,7 +202,7 @@ onUnmounted(() => {
           </div>
 
           <div v-else class="code-display-section">
-            <p class="instructions-prompt">Ingresa este código en la pantalla inicial de tu Smartwatch:</p>
+            <p class="instructions-prompt">Ingresa este código en la pantalla inicial de tu Apple Watch:</p>
 
             <!-- 6 Digit Box Grid -->
             <div class="digits-grid">
@@ -240,11 +240,11 @@ onUnmounted(() => {
               {{ isWatchLinked ? '✅' : '📡' }}
             </div>
             <div class="status-details">
-              <h4>{{ isWatchLinked ? '¡Smartwatch Vinculado!' : 'Esperando a que ingreses el código en tu reloj' }}</h4>
+              <h4>{{ isWatchLinked ? '¡Apple Watch Vinculado!' : 'Esperando a que ingreses el código en tu reloj' }}</h4>
               <p>
                 {{ isWatchLinked
                   ? `Dispositivo activo: ${watchDeviceName}. Tu reloj puede enviar alertas SOS de emergencia.`
-                  : 'Al poner el código en tu reloj inteligente, iniciará sesión automáticamente con tu usuario.'
+                  : 'Al poner el código en tu Apple Watch, iniciará sesión automáticamente con tu usuario.'
                 }}
               </p>
             </div>
@@ -261,8 +261,8 @@ onUnmounted(() => {
         <div class="steps-grid">
           <div class="step-card">
             <div class="step-num">1</div>
-            <h4>Abre tu Smartwatch</h4>
-            <p>Abre la aplicación ALERTSYNC en tu reloj inteligente Wear OS.</p>
+            <h4>Abre tu Apple Watch</h4>
+            <p>Abre la aplicación ALERTSYNC en tu Apple Watch.</p>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>

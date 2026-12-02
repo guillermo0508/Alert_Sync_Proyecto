@@ -530,14 +530,14 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Link smartwatch device
+        // Link Apple Watch device
         $devices = $user->devices ?? [];
         $devices['watch'] = true;
         $user->devices = $devices;
 
         $deviceNames = $user->device_names ?? [];
         if (empty($deviceNames['watch'])) {
-            $deviceNames['watch'] = 'Smartwatch ALERTSYNC';
+            $deviceNames['watch'] = 'Apple Watch ALERTSYNC';
         }
         $user->device_names = $deviceNames;
 
@@ -549,7 +549,7 @@ class AuthController extends Controller
         $token = $user->createToken('alertsync-watch')->plainTextToken;
 
         return response()->json([
-            'message' => 'Sesión iniciada exitosamente en el Smartwatch.',
+            'message' => 'Sesión iniciada exitosamente en el Apple Watch.',
             'token' => $token,
             'user' => $this->formatUser($user),
         ]);

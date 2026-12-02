@@ -70,7 +70,7 @@ function restoreAll() {
 }
 
 const sourceLabels = {
-  watch: '⌚ Smartwatch',
+  watch: '⌚ Apple Watch',
   dashboard: '🌐 Dashboard',
   'dashboard-premium': '🌐 Dashboard Premium',
   mobile: '📱 App móvil',
@@ -157,7 +157,7 @@ function formatDate(value) {
 
       <div v-else class="empty-state">
         <div class="empty-icon">🛡️</div>
-        <p>Aún no tienes alertas registradas. Cuando actives el SOS desde tu Smart Watch o app móvil, aparecerá aquí.</p>
+        <p>Aún no tienes alertas registradas. Cuando actives el SOS desde tu Apple Watch o app móvil, aparecerá aquí.</p>
       </div>
     </div>
   </div>

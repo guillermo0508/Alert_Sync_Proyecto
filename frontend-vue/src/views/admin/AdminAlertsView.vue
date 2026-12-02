@@ -59,7 +59,7 @@ function formatDate(value) {
       <div class="filters">
         <select v-model="sourceFilter" @change="loadAlerts" class="form-input">
           <option value="">Todas las fuentes</option>
-          <option value="watch">Smartwatch</option>
+          <option value="watch">Apple Watch</option>
           <option value="dashboard">Dashboard</option>
           <option value="dashboard-premium">Dashboard Premium</option>
           <option value="web">Web</option>

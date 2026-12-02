@@ -66,7 +66,7 @@ const navItems = computed(() => {
 const activeDeviceModal = ref(null) // null | 'watch'
 
 const DEVICE_META = {
-  watch: { label: 'Smartwatch', icon: '⌚' },
+  watch: { label: 'Apple Watch', icon: '⌚' },
 }
 
 const activeDeviceMeta = computed(() => activeDeviceModal.value ? DEVICE_META[activeDeviceModal.value] : null)
@@ -115,7 +115,7 @@ async function logout() {
           <ul class="sidebar-nav-list">
             <li>
               <button class="sidebar-link device-link" @click="openDeviceModal('watch')">
-                <span class="nav-icon">⌚</span> Smartwatch
+                <span class="nav-icon">⌚</span> Apple Watch
                 <span style="margin-left: auto" :class="{ 'dot-off': !auth.user?.devices?.watch }">
                   {{ auth.user?.devices?.watch ? '🟢' : '⚪' }}
                 </span>
