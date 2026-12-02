@@ -103,7 +103,7 @@ async function submit() {
 }
 .topbar-title h1 { font-size: 1.25rem; font-weight: 700; }
 .topbar-title p { font-size: 0.8rem; color: var(--text-muted); }
-.page-content { padding: var(--space-8); max-width: 520px; }
+.page-content { padding: var(--space-8); max-width: 520px; margin: 0 auto; }
 .password-card {
   background: var(--glass-bg); border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl); padding: var(--space-8);
