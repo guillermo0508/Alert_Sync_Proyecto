@@ -59,6 +59,7 @@ class PostgresApiTest extends TestCase
     public function test_smartwatch_authentication_and_sos_work_with_sql_storage(): void
     {
         $user = User::factory()->create([
+            'plan' => 'Premium',
             'watch_access_code' => '123456',
             'watch_access_code_expires_at' => now()->addMinutes(10),
             'devices' => ['watch' => false, 'alexa' => false],

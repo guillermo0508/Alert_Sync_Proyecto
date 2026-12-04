@@ -18,7 +18,7 @@ class AlertCancellationTest extends TestCase
 
     private function userWithContacts(): User
     {
-        $user = User::factory()->create(['name' => 'Ana Prueba']);
+        $user = User::factory()->create(['name' => 'Ana Prueba', 'plan' => 'Básico']);
         Contact::create([
             'user_id' => $user->id, 'name' => 'Mamá', 'phone' => '+523300000000',
             'email' => 'mama@example.com', 'relationship' => 'Mamá',

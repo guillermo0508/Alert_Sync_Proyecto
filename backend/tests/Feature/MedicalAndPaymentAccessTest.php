@@ -31,7 +31,7 @@ class MedicalAndPaymentAccessTest extends TestCase
     public function test_sos_email_includes_medical_profile(): void
     {
         Mail::fake();
-        $user = User::factory()->create(['blood_type' => 'AB-', 'allergies' => 'Nueces']);
+        $user = User::factory()->create(['blood_type' => 'AB-', 'allergies' => 'Nueces', 'plan' => 'Premium']);
         Contact::create(['user_id' => $user->id, 'name' => 'Mamá', 'email' => 'mama@example.com',
                          'notify_email' => true, 'priority' => 1, 'verified' => true]);
         Sanctum::actingAs($user);

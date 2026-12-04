@@ -90,6 +90,13 @@ class AlertController extends Controller
         ]);
 
         $user = $request->user();
+        // El Modo Demo no envía alertas reales: la regla se valida aquí también, no solo en las apps.
+        if (! in_array($user->plan, ['Básico', 'Premium'], true)) {
+            return response()->json([
+                'message' => 'Función bloqueada. Se requiere plan activo.',
+            ], 403);
+        }
+
         // Solo reciben la alerta los contactos que aceptaron la invitación por correo
         // (los pendientes y rechazados no), sin importar si el SOS sale del celular,
         // del reloj o de la web.

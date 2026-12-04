@@ -21,13 +21,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/watch-login', [AuthController::class, 'loginWithWatchCode']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/watch-login', [AuthController::class, 'loginWithWatchCode'])->middleware('throttle:watch-login');
     Route::post('/check-email', [AuthController::class, 'checkEmail']);
-    Route::post('/verify-code', [AuthController::class, 'verifyCode']);
+    Route::post('/verify-code', [AuthController::class, 'verifyCode'])->middleware('throttle:auth-codes');
     Route::post('/activate', [AuthController::class, 'activate']);
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('/verify-reset-code', [AuthController::class, 'verifyResetCode']);
+    Route::post('/verify-reset-code', [AuthController::class, 'verifyResetCode'])->middleware('throttle:auth-codes');
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
 
@@ -50,7 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/auth/photo', [ProfilePhotoController::class, 'update']);
     Route::delete('/auth/photo', [ProfilePhotoController::class, 'destroy']);
     Route::post('/auth/payment-access/send', [PaymentAccessController::class, 'send']);
-    Route::post('/auth/payment-access/verify', [PaymentAccessController::class, 'verify']);
+    Route::post('/auth/payment-access/verify', [PaymentAccessController::class, 'verify'])->middleware('throttle:5,1');
     Route::get('/auth/cards', [PaymentCardController::class, 'index']);
     Route::post('/auth/cards', [PaymentCardController::class, 'store']);
     Route::post('/auth/cards/{id}/default', [PaymentCardController::class, 'setDefault']);
