@@ -60,6 +60,7 @@ class SecurityRulesTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['plan' => 'Premium']));
         $this->postJson('/api/contacts', ['name' => '', 'email' => 'no-es-correo'])
             ->assertStatus(422)
+            ->assertJsonPath('message', 'El nombre es obligatorio. (y 1 error más)')
             ->assertJsonPath('errors.name.0', 'El nombre es obligatorio.')
             ->assertJsonPath('errors.email.0', 'El correo electrónico debe ser un correo electrónico válido.');
     }
