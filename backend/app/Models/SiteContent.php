@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
     'hero_badge', 'hero_title', 'hero_subtitle',
     'features', 'faqs',
     'cta_title', 'cta_subtitle',
+    'steps', 'plans_subtitle', 'footer_text', 'support_email', 'support_phone',
 ])]
 class SiteContent extends Model
 {
@@ -17,6 +18,7 @@ class SiteContent extends Model
         return [
             'features' => 'array',
             'faqs' => 'array',
+            'steps' => 'array',
         ];
     }
 
@@ -38,6 +40,16 @@ class SiteContent extends Model
             ],
             'cta_title' => '¿Listo para proteger a los que más quieres?',
             'cta_subtitle' => 'Crea tu cuenta hoy y activa tu red de seguridad personal en minutos.',
+            'steps' => [
+                ['title' => 'Regístrate', 'text' => 'Crea tu cuenta en minutos.'],
+                ['title' => 'Agrega contactos', 'text' => 'Configura tus contactos de emergencia.'],
+                ['title' => 'Vincula dispositivos', 'text' => 'Conecta tu Apple Watch.'],
+                ['title' => '¡Estás protegido!', 'text' => 'Un toque activa la alerta SOS.'],
+            ],
+            'plans_subtitle' => 'Empieza gratis en modo Demo o contrata un plan para activar tu red de seguridad real.',
+            'footer_text' => 'Sistema de seguridad personal que vincula tu celular y tu Apple Watch para enviar alertas SOS a tus contactos de confianza.',
+            'support_email' => 'alertsync26@gmail.com',
+            'support_phone' => '3322895974',
         ];
     }
 }

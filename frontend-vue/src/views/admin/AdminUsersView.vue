@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import api from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
@@ -35,7 +35,7 @@ async function loadUsers() {
   error.value = ''
   try {
     const { data } = await api.get('/admin/users', {
-      params: { q: search.value || undefined, plan: planFilter.value || undefined },
+      params: { q: search.value || undefined },
     })
     users.value = data.users
   } catch (e) {
@@ -46,6 +46,11 @@ async function loadUsers() {
 }
 
 onMounted(loadUsers)
+
+// Admins have only a role (no plan); clients keep their plan.
+const admins = computed(() => users.value.filter((u) => u.role === 'admin'))
+const clients = computed(() => users.value.filter((u) => u.role !== 'admin'
+  && (!planFilter.value || u.plan === planFilter.value)))
 
 let searchTimeout = null
 function onSearchInput() {
@@ -78,7 +83,7 @@ function openEdit(user) {
     email: user.email,
     username: user.username || '',
     phone: user.phone || '',
-    plan: user.plan,
+    plan: user.plan || 'Demo',
     role: user.role,
     devices: { watch: !!user.devices?.watch, alexa: !!user.devices?.alexa },
   }
@@ -117,9 +122,9 @@ async function submitModal() {
         email: form.value.email,
         username: form.value.role === 'admin' ? (form.value.username || null) : undefined,
         phone: form.value.phone || null,
-        plan: form.value.plan,
+        plan: form.value.role === 'admin' ? undefined : form.value.plan,
         role: form.value.role,
-        devices: form.value.devices,
+        devices: form.value.role === 'admin' ? undefined : form.value.devices,
       })
       toast.value = 'Usuario actualizado correctamente.'
     }
@@ -223,11 +228,11 @@ async function deleteDetailContact(contact) {
     <div class="topbar">
       <div class="topbar-title">
         <h1>Usuarios</h1>
-        <p>Gestiona cuentas, planes y roles</p>
+        <p>Administradores y clientes por separado</p>
       </div>
       <div class="flex gap-3">
         <button class="btn btn-secondary btn-sm" @click="openCreateAdmin">🛠️ Nuevo administrador</button>
-        <button class="btn btn-primary btn-sm" @click="openCreateUser">+ Nuevo usuario</button>
+        <button class="btn btn-primary btn-sm" @click="openCreateUser">+ Nuevo cliente</button>
       </div>
     </div>
 
@@ -237,55 +242,103 @@ async function deleteDetailContact(contact) {
 
       <div class="filters">
         <input v-model="search" @input="onSearchInput" class="form-input" placeholder="Buscar por nombre o correo..." />
-        <select v-model="planFilter" @change="loadUsers" class="form-input plan-select">
-          <option value="">Todos los planes</option>
-          <option value="Demo">Demo</option>
-          <option value="Básico">Básico</option>
-          <option value="Premium">Premium</option>
-        </select>
       </div>
 
       <div v-if="loading" class="text-secondary">Cargando usuarios...</div>
-      <div v-else class="table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Correo</th>
-              <th>Plan</th>
-              <th>Rol</th>
-              <th>Estado</th>
-              <th>Contactos</th>
-              <th>Alertas</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="user in users" :key="user.id">
-              <td>{{ user.name }}</td>
-              <td>
-                {{ user.email }}
-                <div v-if="user.username" class="text-muted text-sm">usuario: {{ user.username }}</div>
-              </td>
-              <td><span class="badge" :class="user.plan === 'Premium' ? 'badge-lime' : (user.plan === 'Básico' ? 'badge-cyan' : 'badge-gray')">{{ user.plan }}</span></td>
-              <td><span class="badge" :class="user.role === 'admin' ? 'badge-orange' : 'badge-gray'">{{ user.role }}</span></td>
-              <td><span class="badge" :class="user.status === 'pending' ? 'badge-orange' : 'badge-green'">{{ user.status === 'pending' ? 'Pendiente' : 'Activo' }}</span></td>
-              <td>{{ user.contacts_count }}</td>
-              <td>{{ user.alerts_count }}</td>
-              <td class="actions-cell">
-                <button class="link-btn" @click="openDetail(user)">Detalle</button>
-                <button class="link-btn" @click="openEdit(user)">Editar</button>
-                <button class="link-btn" @click="openPasswordModal(user)">Contraseña</button>
-                <button v-if="user.plan !== 'Demo'" class="link-btn" @click="revertPlan(user)">Revertir a Demo</button>
-                <button class="link-btn danger" :disabled="isSelf(user)" @click="deleteUser(user)">Eliminar</button>
-              </td>
-            </tr>
-            <tr v-if="!users.length">
-              <td colspan="8" class="text-center text-muted" style="padding: var(--space-8)">Sin usuarios encontrados.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <template v-else>
+        <section class="users-section">
+          <div class="section-head">
+            <div>
+              <h2>🛠️ Administradores <span class="count-pill">{{ admins.length }}</span></h2>
+              <p>Personal con acceso al panel. No tienen plan, solo el rol de administrador.</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Usuario</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="user in admins" :key="user.id">
+                  <td>
+                    {{ user.name }}
+                    <span v-if="isSelf(user)" class="badge badge-cyan" style="margin-left:6px">Tú</span>
+                  </td>
+                  <td>{{ user.username || '—' }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><span class="badge badge-orange">Administrador</span></td>
+                  <td><span class="badge" :class="user.status === 'pending' ? 'badge-orange' : 'badge-green'">{{ user.status === 'pending' ? 'Pendiente' : 'Activo' }}</span></td>
+                  <td class="actions-cell">
+                    <button class="link-btn" @click="openEdit(user)">Editar</button>
+                    <button class="link-btn" @click="openPasswordModal(user)">Contraseña</button>
+                    <button class="link-btn danger" :disabled="isSelf(user)" @click="deleteUser(user)">Eliminar</button>
+                  </td>
+                </tr>
+                <tr v-if="!admins.length">
+                  <td colspan="6" class="text-center text-muted" style="padding: var(--space-8)">Sin administradores encontrados.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="users-section">
+          <div class="section-head">
+            <div>
+              <h2>👥 Clientes <span class="count-pill">{{ clients.length }}</span></h2>
+              <p>Usuarios de la app, el reloj y la web, con su plan contratado.</p>
+            </div>
+            <select v-model="planFilter" class="form-input plan-select">
+              <option value="">Todos los planes</option>
+              <option value="Demo">Demo</option>
+              <option value="Básico">Básico</option>
+              <option value="Premium">Premium</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Plan</th>
+                  <th>Estado</th>
+                  <th>Contactos</th>
+                  <th>Alertas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="user in clients" :key="user.id">
+                  <td>{{ user.name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><span class="badge" :class="user.plan === 'Premium' ? 'badge-lime' : (user.plan === 'Básico' ? 'badge-cyan' : 'badge-gray')">{{ user.plan }}</span></td>
+                  <td><span class="badge" :class="user.status === 'pending' ? 'badge-orange' : 'badge-green'">{{ user.status === 'pending' ? 'Pendiente' : 'Activo' }}</span></td>
+                  <td>{{ user.contacts_count }}</td>
+                  <td>{{ user.alerts_count }}</td>
+                  <td class="actions-cell">
+                    <button class="link-btn" @click="openDetail(user)">Detalle</button>
+                    <button class="link-btn" @click="openEdit(user)">Editar</button>
+                    <button class="link-btn" @click="openPasswordModal(user)">Contraseña</button>
+                    <button v-if="user.plan !== 'Demo'" class="link-btn" @click="revertPlan(user)">Revertir a Demo</button>
+                    <button class="link-btn danger" @click="deleteUser(user)">Eliminar</button>
+                  </td>
+                </tr>
+                <tr v-if="!clients.length">
+                  <td colspan="7" class="text-center text-muted" style="padding: var(--space-8)">Sin clientes encontrados.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </template>
     </div>
 
     <!-- Create/Edit Modal -->
@@ -293,7 +346,7 @@ async function deleteDetailContact(contact) {
       <div class="modal-box">
         <div class="modal-header">
           <h2>
-            {{ modalMode === 'create-user' ? 'Nuevo usuario' : (modalMode === 'create-admin' ? 'Nuevo administrador' : 'Editar usuario') }}
+            {{ modalMode === 'create-user' ? 'Nuevo cliente' : (modalMode === 'create-admin' ? 'Nuevo administrador' : (form.role === 'admin' ? 'Editar administrador' : 'Editar cliente')) }}
           </h2>
           <button class="close-btn" @click="closeModal">×</button>
         </div>
@@ -332,7 +385,7 @@ async function deleteDetailContact(contact) {
             </select>
           </div>
           <div v-if="modalMode === 'edit'" class="form-row">
-            <div class="form-group flex-1">
+            <div v-if="form.role !== 'admin'" class="form-group flex-1">
               <label class="form-label">Plan</label>
               <select v-model="form.plan" class="form-input">
                 <option value="Demo">Demo</option>
@@ -348,7 +401,10 @@ async function deleteDetailContact(contact) {
               </select>
             </div>
           </div>
-          <div v-if="modalMode === 'edit' && form.plan !== 'Demo'" class="form-group">
+          <p v-if="modalMode === 'edit' && form.role === 'admin'" class="hint-text">
+            🛠️ Los administradores no tienen plan ni dispositivos: solo el rol.
+          </p>
+          <div v-if="modalMode === 'edit' && form.role !== 'admin' && form.plan !== 'Demo'" class="form-group">
             <label class="form-label">Dispositivos</label>
             <div class="device-checks">
               <label class="check-row">
@@ -460,7 +516,18 @@ async function deleteDetailContact(contact) {
 }
 .toast-banner.success { background: rgba(159,211,45,0.12); border-color: rgba(159,211,45,0.3); }
 
-.filters { display: flex; gap: var(--space-3); margin-bottom: var(--space-5); }
+.filters { display: flex; gap: var(--space-3); margin-bottom: var(--space-6); }
+.users-section { margin-bottom: var(--space-10); }
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4);
+  margin-bottom: var(--space-4); flex-wrap: wrap;
+}
+.section-head h2 { font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: var(--space-2); }
+.section-head p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+.count-pill {
+  font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+  background: rgba(159,211,45,0.15); color: var(--brand-lime);
+}
 .filters .form-input { max-width: 320px; }
 .plan-select { max-width: 200px; }
 

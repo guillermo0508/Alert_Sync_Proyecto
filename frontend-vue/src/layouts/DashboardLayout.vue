@@ -7,6 +7,7 @@ import DeviceLinkModal from '@/components/DeviceLinkModal.vue'
 import MobileTopBar from '@/components/MobileTopBar.vue'
 import { useMobileMenu } from '@/composables/useMobileMenu'
 import { useSessionHeartbeat } from '@/composables/useSessionHeartbeat'
+import { useSupportUnread } from '@/composables/useSupportUnread'
 
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 
@@ -62,6 +63,10 @@ const navItems = computed(() => {
   items.push({ to: '/dashboard/plans', name: 'plans', icon: '⭐', label: 'Suscripción' })
   return items
 })
+
+// Respuestas del administrador sin leer: globo en "Soporte".
+const { unread: supportUnread, refresh: refreshSupportUnread } = useSupportUnread('/support/unread')
+watch(() => route.name, refreshSupportUnread)
 
 const activeDeviceModal = ref(null) // null | 'watch'
 
@@ -129,6 +134,16 @@ async function logout() {
           <li v-if="auth.user?.role === 'admin'">
             <RouterLink to="/admin" class="sidebar-link">
               <span class="nav-icon">🛠️</span> Panel Admin
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink
+              to="/dashboard/support"
+              class="sidebar-link"
+              :class="{ active: route.name === 'support' }"
+            >
+              <span class="nav-icon">💬</span> Soporte
+              <span v-if="supportUnread" class="nav-badge">{{ supportUnread }}</span>
             </RouterLink>
           </li>
           <li>
@@ -204,13 +219,18 @@ async function logout() {
   background: var(--surface-nav); backdrop-filter: blur(20px);
   border-right: 1px solid var(--glass-border);
   display: flex; flex-direction: column; z-index: 50;
+  /* El menú completo se desliza hacia arriba y abajo en pantallas bajas. */
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
 }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 999px; }
 .sidebar-header {
   padding: var(--space-6); border-bottom: 1px solid var(--glass-border);
   display: flex; align-items: center; justify-content: space-between;
 }
 .sidebar-brand { display: flex; align-items: center; text-decoration: none; }
-.sidebar-nav-section { padding: var(--space-4) var(--space-3); flex: 1; min-height: 0; overflow-y: auto; }
+.sidebar-nav-section { padding: var(--space-4) var(--space-3); flex: 1 0 auto; }
 .nav-section-label {
   font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
   letter-spacing: 0.1em; text-transform: uppercase;

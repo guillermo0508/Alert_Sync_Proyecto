@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AlertController as AdminAlertController;
-use App\Http\Controllers\Api\Admin\BackupController as AdminBackupController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Api\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\PaymentController as UserPaymentController;
@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\DeviceReadingController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SiteContentController;
+use App\Http\Controllers\Api\SupportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -79,6 +80,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/plans/change', [PlanController::class, 'change']);
 
+    Route::get('/support/messages', [SupportController::class, 'index']);
+    Route::get('/support/unread', [SupportController::class, 'unread']);
+    Route::post('/support/messages', [SupportController::class, 'store'])->middleware('throttle:30,1');
+
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index']);
 
@@ -91,6 +96,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/users/{id}/revert-plan', [AdminUserController::class, 'revertPlan']);
         Route::delete('/users/{userId}/contacts/{contactId}', [AdminUserController::class, 'destroyContact']);
 
+        Route::get('/site-content/defaults', [SiteContentController::class, 'defaults']);
         Route::put('/site-content', [SiteContentController::class, 'update']);
         Route::put('/plans/{planId}', [PlanController::class, 'adminUpdate']);
 
@@ -101,6 +107,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/alerts', [AdminAlertController::class, 'index']);
         Route::delete('/alerts/{id}', [AdminAlertController::class, 'destroy']);
 
-        Route::post('/backup', [AdminBackupController::class, 'create']);
+        Route::get('/support/conversations', [AdminSupportController::class, 'conversations']);
+        Route::get('/support/unread', [AdminSupportController::class, 'unread']);
+        Route::get('/support/conversations/{userId}', [AdminSupportController::class, 'show']);
+        Route::post('/support/conversations/{userId}', [AdminSupportController::class, 'reply']);
     });
 });

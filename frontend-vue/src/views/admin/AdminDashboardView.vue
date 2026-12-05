@@ -13,33 +13,6 @@ const revenueByMonth = ref([])
 const loading = ref(true)
 const error = ref('')
 
-const backingUp = ref(false)
-const backupError = ref('')
-
-async function downloadBackup() {
-  backingUp.value = true
-  backupError.value = ''
-  try {
-    const response = await api.post('/admin/backup', {}, { responseType: 'blob' })
-    const contentDisposition = response.headers['content-disposition'] || ''
-    const match = contentDisposition.match(/filename="?([^"]+)"?/)
-    const filename = match ? match[1] : `alertsync-backup-${Date.now()}.zip`
-
-    const url = window.URL.createObjectURL(response.data)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = filename
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.URL.revokeObjectURL(url)
-  } catch (e) {
-    backupError.value = e.response?.data?.message || 'No se pudo generar el respaldo.'
-  } finally {
-    backingUp.value = false
-  }
-}
-
 const planChartRef = ref(null)
 const alertsChartRef = ref(null)
 const revenueChartRef = ref(null)
@@ -163,14 +136,10 @@ function formatMoney(value) {
         <h1>Panel de Administración</h1>
         <p>Resumen general del sistema</p>
       </div>
-      <button class="btn btn-secondary btn-sm" :disabled="backingUp" @click="downloadBackup">
-        {{ backingUp ? 'Generando respaldo...' : '📦 Generar respaldo de la BD' }}
-      </button>
     </div>
 
     <div class="page-content">
       <div v-if="error" class="toast-banner">{{ error }}</div>
-      <div v-if="backupError" class="toast-banner">{{ backupError }}</div>
       <div v-if="loading" class="text-secondary">Cargando...</div>
 
       <template v-else-if="stats">

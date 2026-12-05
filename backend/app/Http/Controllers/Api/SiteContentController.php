@@ -18,13 +18,18 @@ class SiteContentController extends Controller
         ]);
     }
 
+    public function defaults(): JsonResponse
+    {
+        return response()->json(['content' => SiteContent::defaults()]);
+    }
+
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'hero_badge' => ['required', 'string', 'max:80'],
             'hero_title' => ['required', 'string', 'max:150'],
             'hero_subtitle' => ['required', 'string', 'max:400'],
-            'features' => ['required', 'array', 'size:3'],
+            'features' => ['required', 'array', 'min:1', 'max:6'],
             'features.*.icon' => ['required', 'string', 'max:10'],
             'features.*.title' => ['required', 'string', 'max:80'],
             'features.*.text' => ['required', 'string', 'max:200'],
@@ -33,6 +38,13 @@ class SiteContentController extends Controller
             'faqs.*.a' => ['required', 'string', 'max:500'],
             'cta_title' => ['required', 'string', 'max:150'],
             'cta_subtitle' => ['required', 'string', 'max:300'],
+            'steps' => ['sometimes', 'array', 'min:1', 'max:6'],
+            'steps.*.title' => ['required', 'string', 'max:60'],
+            'steps.*.text' => ['required', 'string', 'max:160'],
+            'plans_subtitle' => ['sometimes', 'string', 'max:300'],
+            'footer_text' => ['sometimes', 'string', 'max:300'],
+            'support_email' => ['sometimes', 'email', 'max:255'],
+            'support_phone' => ['sometimes', 'digits:10'],
         ]);
 
         $content = SiteContent::first() ?? new SiteContent();
@@ -57,6 +69,11 @@ class SiteContentController extends Controller
             'faqs' => $content->faqs ?? $defaults['faqs'],
             'cta_title' => $content->cta_title ?? $defaults['cta_title'],
             'cta_subtitle' => $content->cta_subtitle ?? $defaults['cta_subtitle'],
+            'steps' => $content->steps ?? $defaults['steps'],
+            'plans_subtitle' => $content->plans_subtitle ?? $defaults['plans_subtitle'],
+            'footer_text' => $content->footer_text ?? $defaults['footer_text'],
+            'support_email' => $content->support_email ?? $defaults['support_email'],
+            'support_phone' => $content->support_phone ?? $defaults['support_phone'],
         ];
     }
 }

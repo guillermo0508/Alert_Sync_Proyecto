@@ -23,7 +23,22 @@ const content = ref({
   ],
   cta_title: '¿Listo para proteger a los que más quieres?',
   cta_subtitle: 'Crea tu cuenta hoy y activa tu red de seguridad personal en minutos.',
+  steps: [
+    { title: 'Regístrate', text: 'Crea tu cuenta en minutos.' },
+    { title: 'Agrega contactos', text: 'Configura tus contactos de emergencia.' },
+    { title: 'Vincula dispositivos', text: 'Conecta tu Apple Watch.' },
+    { title: '¡Estás protegido!', text: 'Un toque activa la alerta SOS.' },
+  ],
+  plans_subtitle: 'Empieza gratis en modo Demo o contrata un plan para activar tu red de seguridad real.',
+  footer_text: 'Sistema de seguridad personal que vincula tu celular y tu Apple Watch para enviar alertas SOS a tus contactos de confianza.',
+  support_email: 'alertsync26@gmail.com',
+  support_phone: '3322895974',
 })
+
+function formatPhone(phone) {
+  const digits = (phone || '').replace(/\D/g, '')
+  return digits.length === 10 ? `${digits.slice(0, 2)} ${digits.slice(2, 6)} ${digits.slice(6)}` : phone
+}
 
 function splitTitle(title) {
   const words = title.trim().split(' ')
@@ -40,7 +55,7 @@ onMounted(async () => {
   }
   try {
     const { data } = await api.get('/site-content')
-    content.value = data.content
+    content.value = { ...content.value, ...data.content }
   } catch (e) {
     console.error('Error cargando contenido del sitio', e)
   }
@@ -107,10 +122,9 @@ onMounted(async () => {
       <div class="section-label">⚡ Proceso</div>
       <h2 class="text-4xl font-bold mb-8">¿Cómo funciona <span class="gradient-text">ALERTSYNC</span>?</h2>
       <div class="steps">
-        <div class="step"><div class="step-number">1</div><h3>Regístrate</h3><p>Crea tu cuenta en minutos.</p></div>
-        <div class="step"><div class="step-number">2</div><h3>Agrega contactos</h3><p>Configura tus contactos de emergencia.</p></div>
-        <div class="step"><div class="step-number">3</div><h3>Vincula dispositivos</h3><p>Conecta tu Apple Watch.</p></div>
-        <div class="step"><div class="step-number">4</div><h3>¡Estás protegido!</h3><p>Un toque activa la alerta SOS.</p></div>
+        <div v-for="(step, idx) in content.steps" :key="idx" class="step">
+          <div class="step-number">{{ idx + 1 }}</div><h3>{{ step.title }}</h3><p>{{ step.text }}</p>
+        </div>
       </div>
     </div>
   </section>
@@ -124,7 +138,7 @@ onMounted(async () => {
           <span class="gradient-text">a tu tranquilidad</span>
         </h2>
         <p class="text-secondary" style="max-width:560px; margin:0 auto">
-          Empieza gratis en modo Demo o contrata un plan para activar tu red de seguridad real.
+          {{ content.plans_subtitle }}
         </p>
       </div>
 
@@ -188,7 +202,7 @@ onMounted(async () => {
     <div class="container footer-grid">
       <div class="footer-brand">
         <LogoBrand size="lg" />
-        <p>Sistema de seguridad personal que vincula tu celular y tu Apple Watch para enviar alertas SOS a tus contactos de confianza.</p>
+        <p>{{ content.footer_text }}</p>
       </div>
       <div class="footer-col">
         <h4>Producto</h4>
@@ -204,6 +218,8 @@ onMounted(async () => {
       <div class="footer-col">
         <h4>Ayuda</h4>
         <a href="#faq">Preguntas frecuentes</a>
+        <a :href="`mailto:${content.support_email}`">✉️ {{ content.support_email }}</a>
+        <a :href="`tel:+52${content.support_phone}`">📞 {{ formatPhone(content.support_phone) }}</a>
       </div>
       <div class="footer-col">
         <h4>Legal</h4>

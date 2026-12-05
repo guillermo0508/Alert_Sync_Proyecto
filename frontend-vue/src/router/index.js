@@ -98,6 +98,11 @@ const router = createRouter({
           name: 'smartwatch-code',
           component: () => import('@/views/SmartwatchCodeView.vue'),
         },
+        {
+          path: 'support',
+          name: 'support',
+          component: () => import('@/views/SupportView.vue'),
+        },
       ],
     },
     {
@@ -134,6 +139,11 @@ const router = createRouter({
           path: 'plans',
           name: 'admin-plans',
           component: () => import('@/views/admin/AdminPlansView.vue'),
+        },
+        {
+          path: 'support',
+          name: 'admin-support',
+          component: () => import('@/views/admin/AdminSupportView.vue'),
         },
       ],
     },

@@ -13,10 +13,12 @@ class DashboardController extends Controller
 {
     public function index(): JsonResponse
     {
+        // Plans only apply to regular users; admins are counted apart.
+        $clients = fn () => User::where(fn ($q) => $q->whereNull('role')->orWhere('role', '!=', 'admin'));
         $usersByPlan = [
-            'Demo' => User::where(fn ($q) => $q->whereNull('plan')->orWhere('plan', 'Demo'))->count(),
-            'Básico' => User::where('plan', 'Básico')->count(),
-            'Premium' => User::where('plan', 'Premium')->count(),
+            'Demo' => $clients()->where(fn ($q) => $q->whereNull('plan')->orWhere('plan', 'Demo'))->count(),
+            'Básico' => $clients()->where('plan', 'Básico')->count(),
+            'Premium' => $clients()->where('plan', 'Premium')->count(),
         ];
 
         $revenue = (float) Payment::where('status', 'completed')->sum('amount');

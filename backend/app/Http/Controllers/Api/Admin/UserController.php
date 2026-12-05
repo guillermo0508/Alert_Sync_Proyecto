@@ -7,6 +7,7 @@ use App\Mail\AdminUserRegistered;
 use App\Models\Alert;
 use App\Models\Contact;
 use App\Models\Payment;
+use App\Models\SupportMessage;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,12 @@ class UserController extends Controller
         }
 
         if ($plan = $request->string('plan')->trim()->value()) {
-            $query->where('plan', $plan);
+            // Plans only apply to regular users: admins have a role, not a plan.
+            $query->where('plan', $plan)->where('role', '!=', 'admin');
+        }
+
+        if ($role = $request->string('role')->trim()->value()) {
+            $query->where('role', $role);
         }
 
         $users = $query->orderBy('created_at', 'desc')->get();
@@ -79,7 +85,8 @@ class UserController extends Controller
             return response()->json(['message' => 'Ese nombre de usuario ya está en uso.'], 422);
         }
 
-        $plan = $validated['plan'] ?? 'Demo';
+        // Admins don't have a subscription plan; they keep the neutral default.
+        $plan = $role === 'admin' ? 'Demo' : ($validated['plan'] ?? 'Demo');
 
         $attributes = [
             'name' => $validated['name'],
@@ -155,6 +162,16 @@ class UserController extends Controller
             return response()->json(['message' => 'No puedes quitarte el rol de administrador a ti mismo.'], 422);
         }
 
+        if ($targetRole === 'admin') {
+            // Admins have no plan or linked devices: only their role.
+            unset($validated['plan'], $validated['devices']);
+            if ($user->role !== 'admin') {
+                $user->plan = 'Demo';
+                $user->plan_expires_at = null;
+                $user->next_plan = null;
+            }
+        }
+
         if (isset($validated['plan']) && $validated['plan'] !== $user->plan) {
             $user->plan_expires_at = $validated['plan'] !== 'Demo' ? now()->addDays(30) : null;
             $user->next_plan = null;
@@ -196,6 +213,7 @@ class UserController extends Controller
         Contact::where('user_id', $id)->delete();
         Alert::where('user_id', $id)->delete();
         Payment::where('user_id', $id)->delete();
+        SupportMessage::where('user_id', $id)->delete();
         $user->tokens()->delete();
         $user->delete();
 
@@ -228,6 +246,9 @@ class UserController extends Controller
     public function revertPlan(Request $request, string $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        if ($user->isAdmin()) {
+            return response()->json(['message' => 'Los administradores no tienen plan.'], 422);
+        }
         $user->plan = 'Demo';
         $user->plan_expires_at = null;
         $user->next_plan = null;
@@ -242,6 +263,7 @@ class UserController extends Controller
     private function formatUser(User $user): array
     {
         $id = (string) $user->id;
+        $isAdmin = ($user->role ?? 'user') === 'admin';
 
         return [
             'id' => $id,
@@ -249,9 +271,9 @@ class UserController extends Controller
             'email' => $user->email,
             'username' => $user->username ?? null,
             'phone' => $user->phone,
-            'plan' => $user->plan ?? 'Demo',
-            'plan_expires_at' => $user->plan_expires_at ? $user->plan_expires_at->toIso8601String() : null,
-            'next_plan' => $user->next_plan,
+            'plan' => $isAdmin ? null : ($user->plan ?? 'Demo'),
+            'plan_expires_at' => ! $isAdmin && $user->plan_expires_at ? $user->plan_expires_at->toIso8601String() : null,
+            'next_plan' => $isAdmin ? null : $user->next_plan,
             'devices' => $user->devices ?? ['watch' => false, 'alexa' => false],
             'device_names' => $user->device_names ?? ['watch' => null, 'alexa' => null],
             'role' => $user->role ?? 'user',

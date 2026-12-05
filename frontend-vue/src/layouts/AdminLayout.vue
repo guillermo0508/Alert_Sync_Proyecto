@@ -6,7 +6,8 @@ import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useSessionHeartbeat } from '@/composables/useSessionHeartbeat'
 import MobileTopBar from '@/components/MobileTopBar.vue'
 import { useMobileMenu } from '@/composables/useMobileMenu'
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
+import { useSupportUnread } from '@/composables/useSupportUnread'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,7 +25,12 @@ const navItems = [
   { to: '/admin/alerts', name: 'admin-alerts', icon: '🚨', label: 'Alertas SOS' },
   { to: '/admin/content', name: 'admin-content', icon: '📝', label: 'Contenido Web' },
   { to: '/admin/plans', name: 'admin-plans', icon: '💲', label: 'Planes' },
+  { to: '/admin/support', name: 'admin-support', icon: '💬', label: 'Soporte' },
 ]
+
+// Mensajes de clientes sin leer: se muestran como globo en "Soporte".
+const { unread: supportUnread, refresh: refreshSupportUnread } = useSupportUnread('/admin/support/unread')
+watch(() => route.name, refreshSupportUnread)
 
 async function logout() {
   await auth.logout()
@@ -53,6 +59,7 @@ async function logout() {
             <RouterLink :to="item.to" class="sidebar-link" :class="{ active: route.name === item.name }">
               <span class="nav-icon">{{ item.icon }}</span>
               {{ item.label }}
+              <span v-if="item.name === 'admin-support' && supportUnread" class="nav-badge">{{ supportUnread }}</span>
             </RouterLink>
           </li>
         </ul>
@@ -92,7 +99,12 @@ async function logout() {
   background: var(--surface-nav); backdrop-filter: blur(20px);
   border-right: 1px solid var(--glass-border);
   display: flex; flex-direction: column; z-index: 50;
+  /* El menú completo se desliza hacia arriba y abajo en pantallas bajas. */
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent;
 }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 999px; }
 .sidebar-header {
   padding: var(--space-6); border-bottom: 1px solid var(--glass-border);
   display: flex; align-items: center; justify-content: space-between;
@@ -104,7 +116,7 @@ async function logout() {
   border: 1px solid rgba(159,211,45,0.3); border-radius: var(--radius-full);
   padding: 2px 8px;
 }
-.sidebar-nav-section { padding: var(--space-4) var(--space-3); flex: 1; }
+.sidebar-nav-section { padding: var(--space-4) var(--space-3); flex: 1 0 auto; }
 .nav-section-label {
   font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
   letter-spacing: 0.1em; text-transform: uppercase;
@@ -126,6 +138,10 @@ async function logout() {
   width: 2px; background: var(--brand-lime); border-radius: 0 2px 2px 0;
 }
 .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--brand-lime); color: var(--brand-navy);
+  font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+}
 .sidebar-footer { padding: var(--space-4) var(--space-3); border-top: 1px solid var(--glass-border); }
 .user-pill {
   display: flex; align-items: center; gap: var(--space-3);
