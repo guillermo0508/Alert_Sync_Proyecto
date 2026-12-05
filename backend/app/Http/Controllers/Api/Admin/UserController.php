@@ -112,18 +112,55 @@ class UserController extends Controller
 
         $user = User::create($attributes);
 
-        try {
-            Mail::to($user->email)->send(
-                new AdminUserRegistered($user->name, $user->email, $user->phone, $plan, $user->username)
-            );
-        } catch (\Exception $e) {
-            Log::error('Error sending admin-user-registered email: ' . $e->getMessage());
-        }
+        $mailError = $this->sendWelcomeEmail($user);
 
         return response()->json([
-            'message' => 'Usuario creado correctamente. Se envió un correo con sus datos; deberá activar su cuenta desde el inicio de sesión.',
+            'message' => $mailError === null
+                ? 'Usuario creado correctamente. Se envió un correo a ' . $user->email . ' para que active su cuenta y cree su contraseña.'
+                : 'Usuario creado, pero no se pudo enviar el correo de activación. Usa "Reenviar correo" para intentarlo de nuevo.',
+            'mail_sent' => $mailError === null,
+            'mail_error' => $mailError,
             'user' => $this->formatUser($user),
         ], 201);
+    }
+
+    /** Reenvía el correo de bienvenida a una cuenta que todavía no se activa. */
+    public function resendWelcome(string $id): JsonResponse
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->status !== 'pending') {
+            return response()->json(['message' => 'Esta cuenta ya está activada; no necesita el correo de activación.'], 422);
+        }
+
+        $mailError = $this->sendWelcomeEmail($user);
+
+        return response()->json([
+            'message' => $mailError === null
+                ? 'Correo de activación reenviado a ' . $user->email . '.'
+                : 'No se pudo enviar el correo de activación.',
+            'mail_sent' => $mailError === null,
+            'mail_error' => $mailError,
+        ], $mailError === null ? 200 : 502);
+    }
+
+    /**
+     * Correo para que la cuenta creada por un administrador se active y cree su contraseña.
+     * Regresa null si se envió, o el motivo del error para mostrarlo en el panel.
+     */
+    private function sendWelcomeEmail(User $user): ?string
+    {
+        try {
+            Mail::to($user->email)->send(
+                new AdminUserRegistered($user->name, $user->email, $user->phone, $user->plan ?? 'Demo', $user->username)
+            );
+
+            return null;
+        } catch (\Throwable $e) {
+            Log::error('Error sending admin-user-registered email to ' . $user->email . ': ' . $e->getMessage());
+
+            return mb_strimwidth($e->getMessage(), 0, 300, '…');
+        }
     }
 
     public function update(Request $request, string $id): JsonResponse

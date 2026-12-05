@@ -96,6 +96,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/users/{id}', [AdminUserController::class, 'destroy']);
         Route::post('/users/{id}/reset-password', [AdminUserController::class, 'resetPassword']);
         Route::post('/users/{id}/revert-plan', [AdminUserController::class, 'revertPlan']);
+        Route::post('/users/{id}/resend-welcome', [AdminUserController::class, 'resendWelcome']);
         Route::delete('/users/{userId}/contacts/{contactId}', [AdminUserController::class, 'destroyContact']);
 
         Route::get('/site-content/defaults', [SiteContentController::class, 'defaults']);

@@ -8,6 +8,9 @@ const users = ref([])
 const loading = ref(true)
 const error = ref('')
 const toast = ref('')
+// Aviso cuando el correo de activación no se pudo enviar (con el motivo).
+const mailWarning = ref('')
+const resendingId = ref(null)
 const search = ref('')
 const planFilter = ref('')
 
@@ -99,23 +102,23 @@ async function submitModal() {
   modalError.value = ''
   try {
     if (modalMode.value === 'create-user') {
-      await api.post('/admin/users', {
+      const { data } = await api.post('/admin/users', {
         name: form.value.name,
         email: form.value.email,
         phone: form.value.phone || null,
         plan: form.value.plan,
         role: 'user',
       })
-      toast.value = 'Usuario creado correctamente.'
+      showMailResult(data, `Cliente creado. Se envió el correo de activación a ${data.user.email}.`)
     } else if (modalMode.value === 'create-admin') {
-      await api.post('/admin/users', {
+      const { data } = await api.post('/admin/users', {
         name: form.value.name,
         email: form.value.email,
         username: form.value.username,
         phone: form.value.phone || null,
         role: 'admin',
       })
-      toast.value = 'Administrador creado correctamente.'
+      showMailResult(data, `Administrador creado. Se envió el correo de activación a ${data.user.email}.`)
     } else {
       await api.put(`/admin/users/${form.value.id}`, {
         name: form.value.name,
@@ -137,6 +140,30 @@ async function submitModal() {
       || 'Ocurrió un error al guardar.'
   } finally {
     saving.value = false
+  }
+}
+
+function showMailResult(data, okMessage) {
+  if (data.mail_sent === false) {
+    mailWarning.value = `${data.message}${data.mail_error ? ` Detalle: ${data.mail_error}` : ''}`
+  } else {
+    mailWarning.value = ''
+    toast.value = okMessage
+  }
+}
+
+async function resendWelcome(user) {
+  resendingId.value = user.id
+  try {
+    const { data } = await api.post(`/admin/users/${user.id}/resend-welcome`)
+    mailWarning.value = ''
+    toast.value = data.message
+    setTimeout(() => { toast.value = '' }, 4000)
+  } catch (e) {
+    const data = e.response?.data || {}
+    mailWarning.value = `${data.message || 'No se pudo enviar el correo de activación.'}${data.mail_error ? ` Detalle: ${data.mail_error}` : ''}`
+  } finally {
+    resendingId.value = null
   }
 }
 
@@ -239,6 +266,10 @@ async function deleteDetailContact(contact) {
     <div class="page-content">
       <div v-if="toast" class="toast-banner success">{{ toast }}</div>
       <div v-if="error" class="toast-banner">{{ error }}</div>
+      <div v-if="mailWarning" class="toast-banner warning">
+        📧 {{ mailWarning }}
+        <button type="button" class="link-btn" style="margin-left:8px" @click="mailWarning = ''">Cerrar</button>
+      </div>
 
       <div class="filters">
         <input v-model="search" @input="onSearchInput" class="form-input" placeholder="Buscar por nombre o correo..." />
@@ -278,6 +309,9 @@ async function deleteDetailContact(contact) {
                   <td class="actions-cell">
                     <button class="link-btn" @click="openEdit(user)">Editar</button>
                     <button class="link-btn" @click="openPasswordModal(user)">Contraseña</button>
+                    <button v-if="user.status === 'pending'" class="link-btn" :disabled="resendingId === user.id" @click="resendWelcome(user)">
+                      {{ resendingId === user.id ? 'Enviando…' : 'Reenviar correo' }}
+                    </button>
                     <button class="link-btn danger" :disabled="isSelf(user)" @click="deleteUser(user)">Eliminar</button>
                   </td>
                 </tr>
@@ -327,6 +361,9 @@ async function deleteDetailContact(contact) {
                     <button class="link-btn" @click="openDetail(user)">Detalle</button>
                     <button class="link-btn" @click="openEdit(user)">Editar</button>
                     <button class="link-btn" @click="openPasswordModal(user)">Contraseña</button>
+                    <button v-if="user.status === 'pending'" class="link-btn" :disabled="resendingId === user.id" @click="resendWelcome(user)">
+                      {{ resendingId === user.id ? 'Enviando…' : 'Reenviar correo' }}
+                    </button>
                     <button v-if="user.plan !== 'Demo'" class="link-btn" @click="revertPlan(user)">Revertir a Demo</button>
                     <button class="link-btn danger" @click="deleteUser(user)">Eliminar</button>
                   </td>
@@ -514,6 +551,7 @@ async function deleteDetailContact(contact) {
   background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.2);
   border-radius: var(--radius-md);
 }
+.toast-banner.warning { background: rgba(255,170,0,0.1); border-color: rgba(255,170,0,0.35); }
 .toast-banner.success { background: rgba(159,211,45,0.12); border-color: rgba(159,211,45,0.3); }
 
 .filters { display: flex; gap: var(--space-3); margin-bottom: var(--space-6); }
