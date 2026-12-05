@@ -52,6 +52,31 @@ class SupportController extends Controller
         return response()->json(['unread' => $count]);
     }
 
+    /**
+     * Mensajes nuevos del administrador para avisar con una notificación en el iPhone
+     * cuando el cliente no tiene el chat abierto. No los marca como leídos.
+     */
+    public function inbox(Request $request): JsonResponse
+    {
+        $userId = $request->user()->id;
+        $after = (int) $request->query('after', 0);
+
+        $messages = SupportMessage::with('admin')
+            ->where('user_id', $userId)
+            ->whereIn('sender', ['admin', 'system'])
+            ->where('id', '>', $after)
+            ->orderBy('id')
+            ->limit(20)
+            ->get()
+            ->map(fn (SupportMessage $m) => $m->toChatArray());
+
+        return response()->json([
+            'messages' => $messages,
+            'last_id' => (string) (SupportMessage::where('user_id', $userId)->max('id') ?? 0),
+            'unread' => SupportMessage::where('user_id', $userId)->where('sender', 'admin')->whereNull('read_at')->count(),
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([

@@ -189,4 +189,20 @@ class SupportChatAndAdminUsersTest extends TestCase
 
         $this->assertSame(2, \App\Models\SupportTicket::where('user_id', $client->id)->count());
     }
+
+    public function test_inbox_returns_new_admin_messages_without_marking_them_read(): void
+    {
+        $client = User::factory()->create();
+        $mine = SupportMessage::create(['user_id' => $client->id, 'sender' => 'user', 'body' => 'Hola']);
+        SupportMessage::create(['user_id' => $client->id, 'sender' => 'admin', 'body' => 'Te respondo']);
+
+        Sanctum::actingAs($client);
+        $this->getJson("/api/support/inbox?after={$mine->id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'messages')
+            ->assertJsonPath('messages.0.body', 'Te respondo')
+            ->assertJsonPath('unread', 1);
+        // Sigue sin leer: solo se marca al abrir el chat.
+        $this->getJson('/api/support/unread')->assertJsonPath('unread', 1);
+    }
 }
