@@ -29,7 +29,9 @@ const remember = ref(false)
 // la contraseña. El servidor recuerda si ya los aceptó (check-email devuelve terms_accepted).
 const termsAlreadyAccepted = ref(false)
 const acceptedTerms = ref(false)
-const needsTerms = computed(() => !termsAlreadyAccepted.value)
+// A los administradores no se les piden los términos (son para clientes).
+const isAdminLogin = ref(false)
+const needsTerms = computed(() => !termsAlreadyAccepted.value && !isAdminLogin.value)
 function termsMissing() {
   if (needsTerms.value && !acceptedTerms.value) {
     error.value = 'Debes aceptar los Términos y condiciones y el Aviso de privacidad para continuar.'
@@ -61,6 +63,12 @@ onMounted(() => {
     password.value = saved.password || ''
     remember.value = true
     step.value = 'password'
+    // Con datos recordados se salta el paso del correo: se consulta igual si es admin o si ya
+    // aceptó los términos, para no volver a pedirlos.
+    auth.checkEmail(saved.email).then((data) => {
+      termsAlreadyAccepted.value = data.terms_accepted === true
+      isAdminLogin.value = data.is_admin === true
+    }).catch(() => {})
   }
 })
 
@@ -78,6 +86,7 @@ onBeforeUnmount(() => {
 
 function backToEmail() {
   step.value = 'email'
+  isAdminLogin.value = false
   adminUsername.value = ''
   password.value = ''
   code.value = ''
@@ -101,6 +110,7 @@ function backToPassword() {
 
 function proceedFromAccountStatus(data, identifier) {
   termsAlreadyAccepted.value = data.terms_accepted === true
+  isAdminLogin.value = data.is_admin === true
   acceptedTerms.value = false
   if (data.status === 'active') {
     const saved = auth.loadRememberedCredentials()
@@ -308,9 +318,11 @@ async function submitNewPassword() {
         </div>
 
         <div class="auth-form-header">
+          <span v-if="isAdminLogin || step === 'adminUsername'" class="admin-login-badge">🛠️ Acceso de administrador</span>
           <h1>Iniciar Sesión</h1>
           <p v-if="step === 'email'">Ingresa tu correo para continuar</p>
           <p v-else-if="step === 'adminUsername'">Ingresa tu usuario de administrador para continuar</p>
+          <p v-else-if="step === 'password' && isAdminLogin">Ingresa tu contraseña para entrar al panel de administración</p>
           <p v-else-if="step === 'password'">Ingresa tu contraseña para acceder a tu cuenta</p>
           <p v-else-if="step === 'code'">Verifica tu cuenta con el código que te enviamos</p>
           <p v-else-if="step === 'newPassword'">Crea tu contraseña para activar tu cuenta</p>
@@ -399,7 +411,7 @@ async function submitNewPassword() {
             </label>
           </div>
           <button type="submit" class="btn btn-primary w-full" :disabled="loading || (needsTerms && !acceptedTerms)">
-            {{ loading ? 'Iniciando...' : '🔐 Iniciar Sesión' }}
+            {{ loading ? 'Iniciando...' : (isAdminLogin ? '🛠️ Entrar al panel' : '🔐 Iniciar Sesión') }}
           </button>
         </form>
 
@@ -551,6 +563,11 @@ async function submitNewPassword() {
 </template>
 
 <style scoped>
+.admin-login-badge {
+  display: inline-block; margin-bottom: var(--space-3);
+  padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  background: rgba(255,170,0,0.14); color: #ffb648; border: 1px solid rgba(255,170,0,0.35);
+}
 .terms-box {
   margin: var(--space-2) 0 var(--space-4); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-bg);

@@ -115,4 +115,20 @@ class SupportChatAndAdminUsersTest extends TestCase
         $this->getJson('/api/site-content')->assertJsonPath('content.steps.0.title', 'Paso único');
         $this->getJson('/api/admin/site-content/defaults')->assertOk()->assertJsonCount(4, 'content.steps');
     }
+
+    public function test_admin_login_does_not_ask_for_terms(): void
+    {
+        $this->admin();
+        $client = User::factory()->create(['terms_accepted_at' => null]);
+
+        $this->postJson('/api/auth/check-email', ['email' => 'admin_test'])
+            ->assertOk()
+            ->assertJsonPath('terms_accepted', true)
+            ->assertJsonPath('is_admin', true);
+
+        $this->postJson('/api/auth/check-email', ['email' => $client->email])
+            ->assertOk()
+            ->assertJsonPath('terms_accepted', false)
+            ->assertJsonPath('is_admin', false);
+    }
 }

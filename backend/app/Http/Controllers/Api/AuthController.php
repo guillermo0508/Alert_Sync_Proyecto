@@ -208,8 +208,15 @@ class AuthController extends Controller
 
     private function respondAccountStatus(User $user): JsonResponse
     {
+        // Los Términos y el Aviso de privacidad son para clientes: a un administrador no se le piden.
+        $termsAccepted = $user->isAdmin() || $user->terms_accepted_at !== null;
+
         if ($user->isActive()) {
-            return response()->json(['status' => 'active', 'terms_accepted' => $user->terms_accepted_at !== null]);
+            return response()->json([
+                'status' => 'active',
+                'terms_accepted' => $termsAccepted,
+                'is_admin' => $user->isAdmin(),
+            ]);
         }
 
         $freshWindowEnd = now()->addSeconds((self::CODE_TTL_MINUTES * 60) - self::CODE_RESEND_COOLDOWN_SECONDS);
@@ -222,7 +229,8 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'pending',
-            'terms_accepted' => $user->terms_accepted_at !== null,
+            'terms_accepted' => $termsAccepted,
+            'is_admin' => $user->isAdmin(),
             'message' => 'Tu cuenta aún no está activada. Te enviamos un código de verificación a tu correo, vence en ' . self::CODE_TTL_MINUTES . ' minutos.',
         ]);
     }
