@@ -111,5 +111,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/support/unread', [AdminSupportController::class, 'unread']);
         Route::get('/support/conversations/{userId}', [AdminSupportController::class, 'show']);
         Route::post('/support/conversations/{userId}', [AdminSupportController::class, 'reply']);
+        Route::post('/support/conversations/{userId}/close', [AdminSupportController::class, 'close']);
     });
 });

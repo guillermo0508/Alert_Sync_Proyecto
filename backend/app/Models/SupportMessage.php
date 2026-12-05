@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'sender', 'admin_id', 'body', 'read_at'])]
+#[Fillable(['user_id', 'ticket_id', 'sender', 'admin_id', 'body', 'read_at'])]
 class SupportMessage extends Model
 {
     protected $table = 'support_chat_messages';

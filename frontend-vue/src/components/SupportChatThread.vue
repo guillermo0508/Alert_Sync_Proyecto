@@ -6,6 +6,7 @@ const props = defineProps({
   messages: { type: Array, default: () => [] },
   mine: { type: String, required: true }, // 'user' | 'admin'
   sending: { type: Boolean, default: false },
+  readUpTo: { type: Number, default: 0 },
   placeholder: { type: String, default: 'Escribe tu mensaje...' },
   emptyText: { type: String, default: 'Aún no hay mensajes.' },
 })
@@ -25,7 +26,7 @@ watch(() => props.messages.length, scrollToBottom)
 
 function submit() {
   const body = draft.value.trim()
-  if (!body || props.sending) return
+  if (!body) return
   emit('send', body, () => { draft.value = '' })
 }
 
@@ -34,6 +35,10 @@ function onKeydown(e) {
     e.preventDefault()
     submit()
   }
+}
+
+function isRead(m) {
+  return m.read || (props.readUpTo > 0 && Number(m.id) <= props.readUpTo)
 }
 
 function formatTime(iso) {
@@ -51,20 +56,30 @@ function formatTime(iso) {
   <div class="chat">
     <div ref="listRef" class="chat-list" role="log" aria-live="polite">
       <div v-if="!messages.length" class="chat-empty">{{ emptyText }}</div>
+      <template v-for="m in messages" :key="m.id">
+      <div v-if="m.sender === 'system'" class="system-row">
+        <span class="system-pill">{{ m.body }} · {{ formatTime(m.created_at) }}</span>
+      </div>
       <div
-        v-for="m in messages" :key="m.id"
+        v-else
         class="bubble-row" :class="{ mine: m.sender === mine }"
       >
-        <div class="bubble">
+        <div class="bubble" :class="{ 'is-pending': m.pending, 'is-failed': m.failed }">
           <div v-if="m.sender === 'admin' && mine === 'user'" class="bubble-author">🛠️ {{ m.admin_name || 'Soporte AlertSync' }}</div>
           <div v-else-if="m.sender === 'admin' && mine === 'admin'" class="bubble-author">{{ m.admin_name }}</div>
           <div class="bubble-body">{{ m.body }}</div>
           <div class="bubble-meta">
-            {{ formatTime(m.created_at) }}
-            <span v-if="m.sender === mine">{{ m.read ? ' · Visto' : '' }}</span>
+            <template v-if="m.failed">⚠️ No se envió</template>
+            <template v-else-if="m.pending">Enviando…</template>
+            <template v-else>
+              {{ formatTime(m.created_at) }}
+              <span v-if="m.sender === mine">{{ isRead(m) ? ' · ✓✓ Visto' : ' · ✓' }}</span>
+            </template>
           </div>
         </div>
       </div>
+      </template>
+      <slot name="after-messages" />
     </div>
 
     <form class="chat-input" @submit.prevent="submit">
@@ -72,9 +87,7 @@ function formatTime(iso) {
         v-model="draft" class="form-input" rows="2" maxlength="2000"
         :placeholder="placeholder" @keydown="onKeydown"
       ></textarea>
-      <button type="submit" class="btn btn-primary" :disabled="sending || !draft.trim()">
-        {{ sending ? 'Enviando...' : 'Enviar' }}
-      </button>
+      <button type="submit" class="btn btn-primary" :disabled="!draft.trim()">Enviar</button>
     </form>
   </div>
 </template>
@@ -99,7 +112,14 @@ function formatTime(iso) {
 }
 .bubble-author { font-size: 0.72rem; font-weight: 700; color: var(--brand-teal-light); margin-bottom: 2px; }
 .bubble-body { white-space: pre-wrap; word-break: break-word; font-size: 0.92rem; line-height: 1.5; }
+.bubble.is-pending { opacity: 0.7; }
+.bubble.is-failed { border-color: rgba(255,59,59,0.5); }
 .bubble-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; text-align: right; }
+.system-row { display: flex; justify-content: center; margin: var(--space-2) 0; }
+.system-pill {
+  font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-align: center;
+  padding: 4px 14px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+}
 .chat-input {
   display: flex; gap: var(--space-3); align-items: flex-end;
   padding: var(--space-4); border-top: 1px solid var(--glass-border);

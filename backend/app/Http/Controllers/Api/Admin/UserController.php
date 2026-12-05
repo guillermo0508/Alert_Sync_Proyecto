@@ -8,6 +8,7 @@ use App\Models\Alert;
 use App\Models\Contact;
 use App\Models\Payment;
 use App\Models\SupportMessage;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -214,6 +215,7 @@ class UserController extends Controller
         Alert::where('user_id', $id)->delete();
         Payment::where('user_id', $id)->delete();
         SupportMessage::where('user_id', $id)->delete();
+        SupportTicket::where('user_id', $id)->delete();
         $user->tokens()->delete();
         $user->delete();
 

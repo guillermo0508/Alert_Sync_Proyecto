@@ -1,50 +1,19 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-import api from '@/services/api'
+import { onMounted } from 'vue'
 import SupportChatThread from '@/components/SupportChatThread.vue'
+import { useLiveChat } from '@/composables/useLiveChat'
 
 const SUPPORT_EMAIL = 'alertsync26@gmail.com'
 const SUPPORT_PHONE = '3322895974'
 
-const messages = ref([])
-const loading = ref(true)
-const sending = ref(false)
-const error = ref('')
-let timer = null
+// Tiempo real: los mensajes nuevos aparecen en cuanto llegan (consulta cada segundo).
+const { messages, readUpTo, ticket, loading, error, fetchMessages, send } = useLiveChat(
+  () => '/support/messages',
+  () => '/support/messages',
+  'user',
+)
 
-async function load(silent = false) {
-  if (!silent) loading.value = true
-  try {
-    const { data } = await api.get('/support/messages')
-    messages.value = data.messages
-    error.value = ''
-  } catch (e) {
-    if (!silent) error.value = e.response?.data?.message || 'No se pudo cargar el chat de soporte.'
-  } finally {
-    loading.value = false
-  }
-}
-
-async function send(body, clear) {
-  sending.value = true
-  error.value = ''
-  try {
-    const { data } = await api.post('/support/messages', { body })
-    messages.value.push(data.message)
-    clear()
-  } catch (e) {
-    error.value = e.response?.data?.message || 'No se pudo enviar el mensaje.'
-  } finally {
-    sending.value = false
-  }
-}
-
-onMounted(() => {
-  load()
-  // Las respuestas del administrador llegan solas, igual que "En vivo".
-  timer = setInterval(() => { if (!document.hidden) load(true) }, 5000)
-})
-onUnmounted(() => clearInterval(timer))
+onMounted(() => fetchMessages({ initial: true }))
 </script>
 
 <template>
@@ -78,18 +47,25 @@ onUnmounted(() => clearInterval(timer))
         <div class="chat-header">
           <span class="dot dot-pulse"></span>
           <strong>Chat con soporte</strong>
-          <span class="text-muted text-sm">Se actualiza cada 5 segundos</span>
+          <span class="text-muted text-sm">En tiempo real</span>
         </div>
-        <div v-if="loading" class="text-secondary" style="padding: var(--space-6)">Cargando conversación...</div>
+        <div v-if="loading && !messages.length" class="text-secondary" style="padding: var(--space-6)">Cargando conversación...</div>
         <SupportChatThread
           v-else
           :messages="messages"
           mine="user"
-          :sending="sending"
+          :read-up-to="readUpTo"
           placeholder="Cuéntanos en qué te podemos ayudar... (Enter para enviar)"
           empty-text="👋 ¿Tienes alguna duda o problema? Escríbenos y te responderemos lo antes posible."
           @send="send"
-        />
+        >
+          <template #after-messages>
+            <div v-if="ticket && ticket.state !== 'open'" class="closed-note" :class="ticket.state">
+              <strong>{{ ticket.state === 'resolved' ? '✅ Chat finalizado: problema resuelto' : '❌ Chat finalizado: problema no resuelto' }}</strong>
+              <span>¿Necesitas algo más? Escribe un mensaje y se abrirá un chat nuevo.</span>
+            </div>
+          </template>
+        </SupportChatThread>
       </div>
     </div>
   </div>
@@ -132,5 +108,12 @@ a.contact-card:hover { border-color: rgba(159,211,45,0.45); }
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--glass-border);
 }
+.closed-note {
+  display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 0.85rem;
+  margin: var(--space-2) auto 0; padding: var(--space-3) var(--space-5); border-radius: var(--radius-lg);
+  background: rgba(159,211,45,0.1); border: 1px solid rgba(159,211,45,0.3); max-width: 460px;
+}
+.closed-note.unresolved { background: rgba(255,59,59,0.08); border-color: rgba(255,59,59,0.3); }
+.closed-note span { color: var(--text-secondary); }
 .chat-header .text-sm { margin-left: auto; font-size: 0.75rem; }
 </style>

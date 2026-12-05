@@ -2,25 +2,41 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import api from '@/services/api'
 import SupportChatThread from '@/components/SupportChatThread.vue'
+import { useLiveChat } from '@/composables/useLiveChat'
 
 const conversations = ref([])
 const loadingList = ref(true)
-const error = ref('')
+const listError = ref('')
 const search = ref('')
+const statusFilter = ref('open') // 'open' | 'closed' | 'all'
+
+const STATE_LABELS = {
+  open: { text: 'Abierto', cls: 'state-open' },
+  resolved: { text: '✅ Resuelto', cls: 'state-resolved' },
+  unresolved: { text: '❌ No resuelto', cls: 'state-unresolved' },
+}
+
+// Finalizar chat
+const showCloseModal = ref(false)
+const closing = ref(false)
 
 const selectedId = ref(null)
 const selectedUser = ref(null)
-const messages = ref([])
-const loadingChat = ref(false)
-const sending = ref(false)
 
-let timer = null
+let listTimer = null
+
+const counts = computed(() => ({
+  open: conversations.value.filter((c) => c.state === 'open').length,
+  closed: conversations.value.filter((c) => c.state !== 'open').length,
+  all: conversations.value.length,
+}))
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return conversations.value
-  return conversations.value.filter((c) =>
-    c.user.name.toLowerCase().includes(q) || c.user.email.toLowerCase().includes(q))
+  return conversations.value
+    .filter((c) => statusFilter.value === 'all'
+      || (statusFilter.value === 'open' ? c.state === 'open' : c.state !== 'open'))
+    .filter((c) => !q || c.user.name.toLowerCase().includes(q) || c.user.email.toLowerCase().includes(q))
 })
 
 const totalUnread = computed(() => conversations.value.reduce((n, c) => n + c.unread, 0))
@@ -29,51 +45,53 @@ async function loadConversations(silent = false) {
   if (!silent) loadingList.value = true
   try {
     const { data } = await api.get('/admin/support/conversations')
-    conversations.value = data.conversations
-    if (!silent) error.value = ''
+    // La conversación abierta se lee en vivo: no se marca como pendiente.
+    conversations.value = data.conversations.map((c) =>
+      c.user.id === selectedId.value ? { ...c, unread: 0 } : c)
+    if (!silent) listError.value = ''
   } catch (e) {
-    if (!silent) error.value = e.response?.data?.message || 'No se pudieron cargar las conversaciones.'
+    if (!silent) listError.value = e.response?.data?.message || 'No se pudieron cargar las conversaciones.'
   } finally {
     loadingList.value = false
   }
 }
 
-async function loadChat(silent = false) {
-  if (!selectedId.value) return
-  if (!silent) loadingChat.value = true
+// Tiempo real: el chat abierto consulta solo mensajes nuevos cada segundo.
+const chat = useLiveChat(
+  () => (selectedId.value ? `/admin/support/conversations/${selectedId.value}` : null),
+  () => (selectedId.value ? `/admin/support/conversations/${selectedId.value}` : null),
+  'admin',
+  { onNewMessages: () => loadConversations(true) },
+)
+const { messages, readUpTo, ticket, loading: loadingChat } = chat
+const chatState = computed(() => ticket.value?.state || 'open')
+
+async function closeChat(resolved) {
+  closing.value = true
   try {
-    const { data } = await api.get(`/admin/support/conversations/${selectedId.value}`)
-    selectedUser.value = data.user
-    messages.value = data.messages
-    const conv = conversations.value.find((c) => c.user.id === selectedId.value)
-    if (conv) conv.unread = 0
+    const { data } = await api.post(`/admin/support/conversations/${selectedId.value}/close`, { resolved })
+    chat.applyResult(data)
+    showCloseModal.value = false
+    loadConversations(true)
   } catch (e) {
-    if (!silent) error.value = e.response?.data?.message || 'No se pudo abrir la conversación.'
+    listError.value = e.response?.data?.message || 'No se pudo finalizar el chat.'
+    showCloseModal.value = false
   } finally {
-    loadingChat.value = false
+    closing.value = false
   }
 }
+const error = computed(() => listError.value || chat.error.value)
 
 function openConversation(conv) {
   selectedId.value = conv.user.id
   selectedUser.value = conv.user
-  messages.value = []
-  loadChat()
+  conv.unread = 0
+  chat.reset()
 }
 
 async function send(body, clear) {
-  sending.value = true
-  error.value = ''
-  try {
-    const { data } = await api.post(`/admin/support/conversations/${selectedId.value}`, { body })
-    messages.value.push(data.message)
-    clear()
-    loadConversations(true)
-  } catch (e) {
-    error.value = e.response?.data?.message || 'No se pudo enviar la respuesta.'
-  } finally {
-    sending.value = false
-  }
+  await chat.send(body, clear)
+  loadConversations(true)
 }
 
 function formatWhen(iso) {
@@ -90,13 +108,10 @@ function initials(name) {
 
 onMounted(() => {
   loadConversations()
-  timer = setInterval(() => {
-    if (document.hidden) return
-    loadConversations(true)
-    loadChat(true)
-  }, 5000)
+  // La lista de conversaciones (mensajes de otros clientes) se revisa cada 2 segundos.
+  listTimer = setInterval(() => { if (!document.hidden) loadConversations(true) }, 2000)
 })
-onUnmounted(() => clearInterval(timer))
+onUnmounted(() => clearInterval(listTimer))
 </script>
 
 <template>
@@ -115,10 +130,16 @@ onUnmounted(() => clearInterval(timer))
         <aside class="inbox-list">
           <div class="inbox-search">
             <input v-model="search" class="form-input" placeholder="Buscar cliente..." />
+            <div class="status-tabs">
+              <button type="button" :class="{ active: statusFilter === 'open' }" @click="statusFilter = 'open'">Abiertos ({{ counts.open }})</button>
+              <button type="button" :class="{ active: statusFilter === 'closed' }" @click="statusFilter = 'closed'">Finalizados ({{ counts.closed }})</button>
+              <button type="button" :class="{ active: statusFilter === 'all' }" @click="statusFilter = 'all'">Todos</button>
+            </div>
           </div>
           <div v-if="loadingList" class="text-secondary inbox-empty">Cargando...</div>
           <div v-else-if="!filtered.length" class="text-muted inbox-empty">
-            {{ conversations.length ? 'Sin resultados.' : 'Todavía ningún cliente ha escrito a soporte.' }}
+            {{ !conversations.length ? 'Todavía ningún cliente ha escrito a soporte.'
+              : (statusFilter === 'open' && !search ? 'No hay chats abiertos. 🎉' : 'Sin resultados.') }}
           </div>
           <button
             v-for="c in filtered" :key="c.user.id" type="button"
@@ -134,6 +155,7 @@ onUnmounted(() => clearInterval(timer))
               <span class="conv-bottom">
                 <span class="conv-preview">{{ c.last_sender === 'admin' ? 'Tú: ' : '' }}{{ c.last_message }}</span>
                 <span v-if="c.unread" class="unread-badge">{{ c.unread }}</span>
+                <span v-else-if="c.state !== 'open'" class="state-badge" :class="STATE_LABELS[c.state].cls">{{ STATE_LABELS[c.state].text }}</span>
               </span>
             </span>
           </button>
@@ -152,18 +174,40 @@ onUnmounted(() => clearInterval(timer))
                 <strong>{{ selectedUser?.name }}</strong>
                 <div class="text-muted chat-sub">{{ selectedUser?.email }} · Plan {{ selectedUser?.plan }}</div>
               </div>
+              <div class="chat-actions">
+                <span class="state-badge" :class="STATE_LABELS[chatState].cls">{{ STATE_LABELS[chatState].text }}</span>
+                <button v-if="chatState === 'open' && messages.length" type="button" class="btn btn-secondary btn-sm"
+                  @click="showCloseModal = true">🏁 Finalizar chat</button>
+              </div>
             </div>
-            <div v-if="loadingChat" class="text-secondary" style="padding: var(--space-6)">Cargando conversación...</div>
+            <div v-if="chatState !== 'open'" class="closed-banner" :class="STATE_LABELS[chatState].cls">
+              Chat finalizado por {{ ticket?.closed_by || 'un administrador' }} · {{ STATE_LABELS[chatState].text }}.
+              Si respondes o el cliente vuelve a escribir, se abre un chat nuevo.
+            </div>
+            <div v-if="loadingChat && !messages.length" class="text-secondary" style="padding: var(--space-6)">Cargando conversación...</div>
             <SupportChatThread
               v-else
               :messages="messages"
               mine="admin"
-              :sending="sending"
+              :read-up-to="readUpTo"
               placeholder="Escribe tu respuesta... (Enter para enviar)"
               @send="send"
             />
           </template>
         </section>
+      </div>
+
+      <!-- Finalizar chat: ¿se resolvió? -->
+      <div v-if="showCloseModal" class="modal-backdrop" @click.self="showCloseModal = false">
+        <div class="modal-box">
+          <h2>🏁 Finalizar chat</h2>
+          <p class="modal-text">¿Se resolvió el problema de <strong>{{ selectedUser?.name }}</strong>?</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary" :disabled="closing" @click="closeChat(true)">✅ Sí, resuelto</button>
+            <button type="button" class="btn btn-danger-soft" :disabled="closing" @click="closeChat(false)">❌ No se resolvió</button>
+          </div>
+          <button type="button" class="link-cancel" :disabled="closing" @click="showCloseModal = false">Cancelar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -222,6 +266,31 @@ onUnmounted(() => clearInterval(timer))
   padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--glass-border);
 }
 .chat-sub { font-size: 0.75rem; }
+.chat-actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.status-tabs { display: flex; gap: 4px; margin-top: var(--space-2); }
+.status-tabs button {
+  flex: 1; padding: 4px 6px; font-size: 0.72rem; font-weight: 600; border-radius: 999px; cursor: pointer;
+  background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary);
+}
+.status-tabs button.active { background: rgba(159,211,45,0.15); border-color: rgba(159,211,45,0.45); color: var(--brand-lime); }
+.state-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; white-space: nowrap; }
+.state-open { background: rgba(56,151,170,0.18); color: var(--brand-teal-light); }
+.state-resolved { background: rgba(159,211,45,0.15); color: var(--brand-lime); }
+.state-unresolved { background: rgba(255,59,59,0.14); color: #ff7b7b; }
+.closed-banner { padding: var(--space-3) var(--space-5); font-size: 0.82rem; border-bottom: 1px solid var(--glass-border); border-radius: 0; }
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(10,15,30,0.7); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; z-index: 100; padding: var(--space-6);
+}
+.modal-box {
+  background: var(--bg-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+  padding: var(--space-8); max-width: 420px; width: 100%; text-align: center; box-shadow: var(--shadow-lg);
+}
+.modal-box h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: var(--space-3); }
+.modal-text { color: var(--text-secondary); margin-bottom: var(--space-6); }
+.modal-actions { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; }
+.btn-danger-soft { background: rgba(255,59,59,0.14); color: #ff7b7b; border: 1px solid rgba(255,59,59,0.4); }
+.link-cancel { margin-top: var(--space-4); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.85rem; }
 .back-btn { display: none; background: none; border: none; color: var(--text-primary); font-size: 1.3rem; cursor: pointer; }
 
 @media (max-width: 800px) {

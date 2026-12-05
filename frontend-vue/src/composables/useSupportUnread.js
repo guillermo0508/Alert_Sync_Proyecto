@@ -1,7 +1,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import api from '@/services/api'
 
-/** Cuenta los mensajes de soporte sin leer (cliente o administrador) cada 10 segundos. */
+/** Cuenta los mensajes de soporte sin leer (cliente o administrador) cada 4 segundos. */
 export function useSupportUnread(endpoint) {
   const unread = ref(0)
   let timer = null
@@ -18,7 +18,7 @@ export function useSupportUnread(endpoint) {
 
   onMounted(() => {
     refresh()
-    timer = setInterval(refresh, 10000)
+    timer = setInterval(refresh, 4000)
   })
   onUnmounted(() => clearInterval(timer))
 
