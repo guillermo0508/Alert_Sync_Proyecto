@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['user_id', 'sender', 'admin_id', 'body', 'read_at'])]
 class SupportMessage extends Model
 {
+    protected $table = 'support_chat_messages';
+
     protected function casts(): array
     {
         return [
