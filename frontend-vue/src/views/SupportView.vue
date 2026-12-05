@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import api from '@/services/api'
 import SupportChatThread from '@/components/SupportChatThread.vue'
 import { useLiveChat } from '@/composables/useLiveChat'
 
@@ -7,11 +8,28 @@ const SUPPORT_EMAIL = 'alertsync26@gmail.com'
 const SUPPORT_PHONE = '3322895974'
 
 // Tiempo real: los mensajes nuevos aparecen en cuanto llegan (consulta cada segundo).
-const { messages, readUpTo, ticket, loading, error, fetchMessages, send } = useLiveChat(
+const { messages, readUpTo, ticket, loading, error, fetchMessages, reset, send } = useLiveChat(
   () => '/support/messages',
   () => '/support/messages',
   'user',
 )
+
+// Un chat finalizado por soporte ya no acepta mensajes: para otra duda se inicia uno nuevo.
+const isClosed = computed(() => !!ticket.value && ticket.value.state !== 'open')
+const startingNew = ref(false)
+
+async function startNewChat() {
+  startingNew.value = true
+  try {
+    await api.post('/support/new-chat')
+    error.value = ''
+    reset()
+  } catch (e) {
+    error.value = e.response?.data?.message || 'No se pudo iniciar un chat nuevo.'
+  } finally {
+    startingNew.value = false
+  }
+}
 
 onMounted(() => fetchMessages({ initial: true }))
 </script>
@@ -55,15 +73,22 @@ onMounted(() => fetchMessages({ initial: true }))
           :messages="messages"
           mine="user"
           :read-up-to="readUpTo"
+          :locked="isClosed"
           placeholder="Cuéntanos en qué te podemos ayudar... (Enter para enviar)"
           empty-text="👋 ¿Tienes alguna duda o problema? Escríbenos y te responderemos lo antes posible."
           @send="send"
         >
           <template #after-messages>
-            <div v-if="ticket && ticket.state !== 'open'" class="closed-note" :class="ticket.state">
+            <div v-if="isClosed" class="closed-note" :class="ticket.state">
               <strong>{{ ticket.state === 'resolved' ? '✅ Chat finalizado: problema resuelto' : '❌ Chat finalizado: problema no resuelto' }}</strong>
-              <span>¿Necesitas algo más? Escribe un mensaje y se abrirá un chat nuevo.</span>
+              <span>Este chat ya está cerrado. Si tienes otra duda, inicia un chat nuevo.</span>
             </div>
+          </template>
+          <template #locked>
+            <span class="text-muted locked-text">Este chat fue finalizado por soporte y ya no acepta mensajes.</span>
+            <button type="button" class="btn btn-primary" :disabled="startingNew" @click="startNewChat">
+              {{ startingNew ? 'Abriendo...' : '💬 Iniciar un chat nuevo' }}
+            </button>
           </template>
         </SupportChatThread>
       </div>
@@ -115,5 +140,6 @@ a.contact-card:hover { border-color: rgba(159,211,45,0.45); }
 }
 .closed-note.unresolved { background: rgba(255,59,59,0.08); border-color: rgba(255,59,59,0.3); }
 .closed-note span { color: var(--text-secondary); }
+.locked-text { font-size: 0.82rem; }
 .chat-header .text-sm { margin-left: auto; font-size: 0.75rem; }
 </style>

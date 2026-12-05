@@ -100,6 +100,13 @@ export function useLiveChat(messagesUrl, sendUrl, mine, { onNewMessages } = {}) 
       // Mantiene el orden por id por si una consulta trajo mensajes mientras se enviaba.
       messages.value.sort((a, b) => (a.pending ? 1 : 0) - (b.pending ? 1 : 0) || Number(a.id) - Number(b.id))
     } catch (e) {
+      if (e.response?.status === 409) {
+        // Soporte finalizó el chat: el mensaje no se envía y se muestra el chat como cerrado.
+        messages.value = messages.value.filter((m) => m.id !== temp.id)
+        if (e.response.data?.ticket) ticket.value = e.response.data.ticket
+        error.value = e.response.data?.message || 'Este chat fue finalizado.'
+        return
+      }
       messages.value = messages.value.map((m) => (m.id === temp.id ? { ...m, pending: false, failed: true } : m))
       error.value = e.response?.data?.message || 'No se pudo enviar el mensaje.'
     } finally {

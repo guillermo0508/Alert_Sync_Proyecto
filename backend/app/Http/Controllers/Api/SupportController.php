@@ -14,6 +14,9 @@ class SupportController extends Controller
     public function index(Request $request): JsonResponse
     {
         $userId = $request->user()->id;
+        // El cliente solo ve su chat actual: los chats finalizados quedan cerrados y,
+        // si tiene otra duda, inicia uno nuevo (vacío).
+        $ticket = SupportTicket::with('closer')->where('user_id', $userId)->latest('id')->first();
 
         // Al abrir el chat, las respuestas del administrador quedan como leídas.
         SupportMessage::where('user_id', $userId)
@@ -27,6 +30,7 @@ class SupportController extends Controller
 
         $messages = SupportMessage::with('admin')
             ->where('user_id', $userId)
+            ->when($ticket, fn ($q) => $q->where('ticket_id', $ticket->id))
             ->when($after > 0, fn ($q) => $q->where('id', '>', $after))
             ->orderBy('created_at')
             ->orderBy('id')
@@ -38,8 +42,16 @@ class SupportController extends Controller
             // Último mensaje propio que la otra parte ya leyó (para mostrar "Visto").
             'read_up_to' => (string) (SupportMessage::where('user_id', $userId)
                 ->where('sender', 'user')->whereNotNull('read_at')->max('id') ?? ''),
-            'ticket' => SupportTicket::with('closer')->where('user_id', $userId)->latest('id')->first()?->toChatArray(),
+            'ticket' => $ticket?->toChatArray(),
         ]);
+    }
+
+    /** Inicia un chat nuevo después de que el administrador finalizó el anterior. */
+    public function startNew(Request $request): JsonResponse
+    {
+        $ticket = SupportTicket::openFor($request->user()->id);
+
+        return response()->json(['ticket' => $ticket->toChatArray(), 'messages' => []], 201);
     }
 
     public function unread(Request $request): JsonResponse
@@ -88,8 +100,15 @@ class SupportController extends Controller
             return response()->json(['message' => 'El mensaje no puede estar vacío.'], 422);
         }
 
-        // Si el chat anterior ya se finalizó, escribir abre uno nuevo.
-        $ticket = SupportTicket::openFor($request->user()->id);
+        // Un chat finalizado ya no acepta mensajes: hay que iniciar uno nuevo.
+        $latest = SupportTicket::latestFor($request->user()->id);
+        if ($latest && $latest->status !== 'open') {
+            return response()->json([
+                'message' => 'Este chat fue finalizado por soporte. Inicia un chat nuevo si tienes otra duda.',
+                'ticket' => $latest->toChatArray(),
+            ], 409);
+        }
+        $ticket = $latest ?? SupportTicket::openFor($request->user()->id);
 
         $message = SupportMessage::create([
             'user_id' => $request->user()->id,

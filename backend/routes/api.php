@@ -83,6 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/support/messages', [SupportController::class, 'index']);
     Route::get('/support/unread', [SupportController::class, 'unread']);
     Route::get('/support/inbox', [SupportController::class, 'inbox']);
+    Route::post('/support/new-chat', [SupportController::class, 'startNew']);
     Route::post('/support/messages', [SupportController::class, 'store'])->middleware('throttle:30,1');
 
     Route::prefix('admin')->middleware('admin')->group(function () {

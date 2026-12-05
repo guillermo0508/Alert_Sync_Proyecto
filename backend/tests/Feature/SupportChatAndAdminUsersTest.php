@@ -175,13 +175,24 @@ class SupportChatAndAdminUsersTest extends TestCase
             ->assertJsonPath('conversations.0.last_message', 'Ayuda');
         $this->getJson('/api/admin/support/unread')->assertJsonPath('unread', 0);
 
-        // El cliente ve el chat finalizado; si vuelve a escribir se abre uno nuevo.
+        // El cliente ve el chat finalizado y ya no puede escribir en él.
         Sanctum::actingAs($client);
         $this->getJson('/api/support/messages')
             ->assertJsonPath('ticket.state', 'resolved')
             ->assertJsonCount(2, 'messages');
         $this->postJson('/api/support/messages', ['body' => 'Otra duda'])
+            ->assertStatus(409)
+            ->assertJsonPath('ticket.state', 'resolved');
+
+        // Para otra duda inicia un chat nuevo, que empieza vacío.
+        $this->postJson('/api/support/new-chat')->assertCreated()->assertJsonPath('ticket.state', 'open');
+        $this->getJson('/api/support/messages')
+            ->assertJsonPath('ticket.state', 'open')
+            ->assertJsonCount(0, 'messages');
+        $this->postJson('/api/support/messages', ['body' => 'Otra duda'])
+            ->assertCreated()
             ->assertJsonPath('ticket.state', 'open');
+        $this->getJson('/api/support/messages')->assertJsonCount(1, 'messages');
 
         Sanctum::actingAs($admin);
         $this->postJson("/api/admin/support/conversations/{$client->id}/close", ['resolved' => false])

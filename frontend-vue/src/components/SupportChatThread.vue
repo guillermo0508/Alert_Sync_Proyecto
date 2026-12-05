@@ -7,6 +7,8 @@ const props = defineProps({
   mine: { type: String, required: true }, // 'user' | 'admin'
   sending: { type: Boolean, default: false },
   readUpTo: { type: Number, default: 0 },
+  // Chat finalizado: se oculta la caja de texto y se muestra el contenido del slot "locked".
+  locked: { type: Boolean, default: false },
   placeholder: { type: String, default: 'Escribe tu mensaje...' },
   emptyText: { type: String, default: 'Aún no hay mensajes.' },
 })
@@ -82,7 +84,8 @@ function formatTime(iso) {
       <slot name="after-messages" />
     </div>
 
-    <form class="chat-input" @submit.prevent="submit">
+    <div v-if="locked" class="chat-input chat-locked"><slot name="locked" /></div>
+    <form v-else class="chat-input" @submit.prevent="submit">
       <textarea
         v-model="draft" class="form-input" rows="2" maxlength="2000"
         :placeholder="placeholder" @keydown="onKeydown"
@@ -124,5 +127,6 @@ function formatTime(iso) {
   display: flex; gap: var(--space-3); align-items: flex-end;
   padding: var(--space-4); border-top: 1px solid var(--glass-border);
 }
+.chat-locked { flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
 .chat-input textarea { flex: 1; resize: none; }
 </style>
